@@ -1165,7 +1165,7 @@ def load_config_data() -> dict:
         "background_pinned": False,
         "background_rotate_interval": 30,
         "background_opacity": 100,
-        "alarm_row_opacity" : A_ROW_BG, 
+        "alarm_row_opacity" : A_ROW_BG,
         "master_volume": 100,
         "default_tts_mode": "auto",
         "default_tts_apply_existing": False,
@@ -5277,7 +5277,7 @@ class AlarmWindow(QWidget):
         self.default_music_apply_existing = bool(cfg.get("default_music_apply_existing", False))
         self.default_music_apply_new = bool(cfg.get("default_music_apply_new", False))
         self.max_one_instance_per_alarm = bool(cfg.get("max_one_instance_per_alarm", False))
-        
+
         self.al_row_opacity = max(
             0, min(255, int(cfg.get("alarm_row_opacity", 100)))
         )
