@@ -7,10 +7,10 @@ import argparse
 import tempfile
 import urllib.request
 from pathlib import Path
-from PySide6.QtCore import Qt, QObject, QTimer, QTime, QDate, QDateTime, QLocale, Signal, QUrl, QSize, QThread
-from PySide6.QtGui import QPainter, QColor, QIcon, QPixmap, QLinearGradient, QPen, QAction
+from PySide6.QtCore import (    Qt,QObject,QTimer,QTime,QDate,QDateTime,QLocale,Signal,QUrl,QSize,QThread)
+from PySide6.QtGui import (    QPainter,QColor,QIcon,QPixmap,QLinearGradient,QPen,QAction)
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
-from PySide6.QtWidgets import QApplication, QWidget, QFrame, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QTimeEdit, QDateEdit, QSpinBox, QLineEdit, QScrollArea, QCheckBox, QGraphicsDropShadowEffect, QAbstractSpinBox, QDialog, QFileDialog, QSystemTrayIcon, QMenu, QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView, QComboBox, QInputDialog, QMessageBox, QListWidget, QListWidgetItem, QGroupBox
+from PySide6.QtWidgets import (    QApplication,QWidget,QFrame,QVBoxLayout,QHBoxLayout,    QPushButton,QLabel,QTimeEdit,QDateEdit,QSpinBox,    QLineEdit,QScrollArea,QCheckBox,QGraphicsDropShadowEffect,    QAbstractSpinBox,QDialog,QFileDialog,QSystemTrayIcon,QMenu,    QTableWidget,QTableWidgetItem,QHeaderView,QAbstractItemView,    QComboBox,QInputDialog,QMessageBox,QListWidget,QListWidgetItem,    QGroupBox)
 try:
     from PySide6.QtTextToSpeech import QTextToSpeech
     HAS_TTS = True
@@ -31,403 +31,107 @@ except ImportError:
     HAS_PIPER_DOWNLOAD = False
 ACCENT = "#7c5cff"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-CONFIG_FILE = os.path.join(BASE_DIR, "alarms_data.json")
-ICON_FILE = os.path.join(BASE_DIR, "clock.png")
-SETTING_ICON_FILE = os.path.join(BASE_DIR, "setting.png")
-PIPER_VOICES_DIR = os.path.join(BASE_DIR, "piper_voices")
+CONFIG_FILE = os.path.join(BASE_DIR,"alarms_data.json")
+ICON_FILE = os.path.join(BASE_DIR,"clock.png")
+SETTING_ICON_FILE = os.path.join(BASE_DIR,"setting.png")
+PIPER_VOICES_DIR = os.path.join(BASE_DIR,"piper_voices")
 DEFAULT_PIPER_VI_MODEL = "vi_VN-vais1000-medium"
-PIPER_VI_ONNX_URL = (
-    "https://huggingface.co/rhasspy/piper-voices/resolve/main/"
-    "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx?download=true"
-)
-PIPER_VI_JSON_URL = (
-    "https://huggingface.co/rhasspy/piper-voices/resolve/main/"
-    "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx.json?download=true"
-)
-WEEKDAY_KEYS = [1, 2, 3, 4, 5, 6, 7]
+PIPER_VI_ONNX_URL = (    "https://huggingface.co/rhasspy/piper-voices/resolve/main/"    "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx?download=true")
+PIPER_VI_JSON_URL = (    "https://huggingface.co/rhasspy/piper-voices/resolve/main/"    "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx.json?download=true")
+WEEKDAY_KEYS = [1,2,3,4,5,6,7]
 BASE_ALARM_VOLUME = 0.50
-TRANSLATIONS = {
-    "en": {
-        "app_title": "PyAlarm",
-        "settings_tooltip": "Settings",
-        "exit_btn": "Exit",
-        "exit_tooltip": "Exit application completely",
-        "settings_title": "Settings",
-        "settings_general": "General",
-        "settings_lang_lbl": "Language:",
-        "settings_ontop_chk": "Always keep ringing alarm window on top",
-        "settings_bg_group": "Background",
-        "settings_bg_default": "Default gradient",
-        "settings_change_bg": "🖼 Change Background",
-        "settings_reset_bg": "✕ Reset",
-        "settings_voices_group": "Piper ONNX Voices",
-        "settings_add_onnx": "+ Add ONNX...",
-        "settings_download_vi": "⬇ Download VI Piper",
-        "settings_remove_voice": "Remove",
-        "settings_test_voice": "▶ Test",
-        "settings_close": "Close",
-        "voice_name_title": "Voice display name",
-        "voice_name_prompt": "Enter a name for this ONNX voice:",
-        "voice_missing_tag": "[Missing file]",
-        "voice_select_first": "Please select a voice from the list first.",
-        "add_btn": "+  Add new alarm",
-        "section_alarms": "Your alarms",
-        "alarm_one": "{n} alarm",
-        "alarm_many": "{n} alarms",
-        "empty_alarms": "No alarms yet\nCreate your first alarm!",
-        "no_active_alarms": "No active alarms",
-        "next_in_s": "Next alarm in {s}s",
-        "next_in_dhm": "Next alarm in {d}d {h}h {m}m",
-        "next_in_hms": "Next alarm in {h}h {m}m {s}s",
-        "next_in_ms": "Next alarm in {m}m {s}s",
-        "new_alarm_title": "New alarm",
-        "create_alarm_btn": "+  Create alarm",
-        "edit_alarm_title": "Edit alarm",
-        "save_changes_btn": "Save changes",
-        "cancel_btn": "Cancel",
-        "time_tooltip": "Type numbers or scroll mouse wheel to change time",
-        "name_label": "Alarm note / name",
-        "name_placeholder": "e.g. Wake up, Drink water...",
-        "default_alarm_name": "Alarm",
-        "weekdays_label": "Repeat on weekdays (optional)",
-        "weekdays_short": {
-            1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat", 7: "Sun"
-        },
-        "weekdays_full": {
-            1: "Monday", 2: "Tuesday", 3: "Wednesday", 4: "Thursday",
-            5: "Friday", 6: "Saturday", 7: "Sunday"
-        },
-        "every_day": "Every day",
-        "custom_dates_chk": "Custom specific dates",
-        "add_date_btn": "+ Add date",
-        "repeat_chk": "Repeat ring every N minutes",
-        "every_lbl": "Every",
-        "max_lbl": "Max",
-        "min_suffix": " min",
-        "times_suffix": " times",
-        "spin_tooltip": "Type or scroll wheel",
-        "forever_chk": "Forever",
-        "browse_music_btn": "♫  Browse music",
-        "clear_music_tooltip": "Clear music",
-        "no_music": "No music selected",
-        "speak_chk": "🔊 Speak time and content when ringing",
-        "tts_voice_lbl": "Voice:",
-        "tts_mode_auto": "Auto (Piper VI when VI / System TTS)",
-        "tts_mode_piper_vi": "Piper TTS (Default VI)",
-        "tts_mode_system": "System TTS",
-        "tts_test_btn": "▶ Test",
-        "table_chk": "📋 Attach content table (timetable / custom data)",
-        "table_title_lbl": "Table title:",
-        "table_title_placeholder": "e.g. Weekly Timetable, Study Plan...",
-        "table_add_row": "+ Row",
-        "table_del_row": "- Row",
-        "table_rename_row": "Rename row",
-        "table_add_col": "+ Col",
-        "table_del_col": "- Col",
-        "table_rename_col": "Rename col",
-        "table_template_btn": "Templates ▾",
-        "table_clear_btn": "Clear",
-        "table_tpl_periods": "Timetable (Time / Subject / Room)",
-        "table_tpl_weekly": "Weekly Timetable (Mon - Sat)",
-        "table_tpl_tasks": "Checklist / Tasks",
-        "table_speak_chk": "🔊 Read table content aloud when ringing",
-        "table_primary_lbl": "Main item axis:",
-        "table_axis_row": "Rows (read row title + columns)",
-        "table_axis_col": "Columns (read column title + rows)",
-        "table_read_mode_lbl": "Read mode:",
-        "table_mode_all": "Read entire table",
-        "table_mode_day_col": "By today's date/day (match Column)",
-        "table_mode_day_row": "By today's date/day (match Row)",
-        "table_col_default": "Column {i}",
-        "table_row_default": "Row {i}",
-        "table_header_tooltip": "Double-click a column or row header to rename it",
-        "table_rename_title": "Rename column",
-        "table_rename_prompt": "Enter new column title:",
-        "table_rename_row_title": "Rename row",
-        "table_rename_row_prompt": "Enter new row title:",
-        "dates_prefix": "Dates: ",
-        "once": "Once",
-        "default_beep": "Default beep",
-        "voice_tag": "🔊 Voice",
-        "table_tag": "📋 Table {r}×{c}",
-        "snoozed_status": "⏳ Snoozed → {time} (next {cur}/{total})",
-        "ring_badge": "⏰  ALARM RINGING",
-        "snooze_btn": "Snooze (+{m}m)",
-        "stop_btn": "Stop",
-        "ring_auto_snooze": "Ring {cur}/{total}  •  Auto-snooze in {s}s",
-        "ring_final": "Ring {cur}/{total}  •  Final ring",
-        "ring_scheduled": "Scheduled alarm",
-        "choose_music_title": "Choose music",
-        "audio_filter": "Audio Files (*.mp3 *.wav *.ogg *.flac)",
-        "choose_bg_title": "Choose background image",
-        "image_filter": "Images (*.png *.jpg *.jpeg *.webp *.bmp)",
-        "choose_piper_title": "Choose Piper ONNX model",
-        "onnx_filter": "Piper ONNX Model (*.onnx)",
-        "piper_title": "Piper TTS (ONNX)",
-        "piper_missing_pkg": "The 'piper-tts' library is not installed.\nInstall it with:\npip install piper-tts",
-        "piper_downloading": "Downloading Vietnamese Piper voice...",
-        "piper_download_ok": "Vietnamese Piper voice downloaded successfully:\n{path}",
-        "piper_download_fail": "Failed to download Piper voice:\n{err}",
-        "piper_model_missing": "No Piper ONNX voice model found.\nWould you like to download the default Vietnamese voice now?",
-        "piper_test_sample": "Xin chào! Đây là giọng đọc Piper TTS cho báo thức của bạn.",
-        "piper_synth_err": "Piper TTS synthesis error:\n{err}",
-        "tray_show": "Open Alarm",
-        "tray_add": "+ New alarm",
-        "tray_exit": "Exit",
-    },
-    "vi": {
-        "app_title": "Báo thức",
-        "settings_tooltip": "Cài đặt",
-        "exit_btn": "Thoát",
-        "exit_tooltip": "Thoát hoàn toàn ứng dụng",
-        "settings_title": "Cài đặt",
-        "settings_general": "Chung",
-        "settings_lang_lbl": "Ngôn ngữ:",
-        "settings_ontop_chk": "Luôn hiển thị cửa sổ báo thức trên cùng (On top)",
-        "settings_bg_group": "Hình nền",
-        "settings_bg_default": "Nền chuyển sắc mặc định",
-        "settings_change_bg": "🖼 Đổi hình nền",
-        "settings_reset_bg": "✕ Đặt lại",
-        "settings_voices_group": "Giọng đọc Piper ONNX",
-        "settings_add_onnx": "+ Thêm ONNX...",
-        "settings_download_vi": "⬇ Tải Piper Tiếng Việt",
-        "settings_remove_voice": "Xóa",
-        "settings_test_voice": "▶ Nghe thử",
-        "settings_close": "Đóng",
-        "voice_name_title": "Tên hiển thị giọng đọc",
-        "voice_name_prompt": "Nhập tên gợi nhớ cho giọng ONNX này:",
-        "voice_missing_tag": "[Thiếu tệp]",
-        "voice_select_first": "Vui lòng chọn một giọng đọc trong danh sách trước.",
-        "add_btn": "+  Thêm báo thức mới",
-        "section_alarms": "Danh sách báo thức",
-        "alarm_one": "{n} báo thức",
-        "alarm_many": "{n} báo thức",
-        "empty_alarms": "Chưa có báo thức nào\nHãy tạo báo thức đầu tiên!",
-        "no_active_alarms": "Không có báo thức nào đang bật",
-        "next_in_s": "Báo thức sau {s} giây",
-        "next_in_dhm": "Báo thức sau {d} ngày {h} giờ {m} phút",
-        "next_in_hms": "Báo thức sau {h} giờ {m} phút {s} giây",
-        "next_in_ms": "Báo thức sau {m} phút {s} giây",
-        "new_alarm_title": "Tạo báo thức mới",
-        "create_alarm_btn": "+  Tạo báo thức",
-        "edit_alarm_title": "Chỉnh sửa báo thức",
-        "save_changes_btn": "Lưu thay đổi",
-        "cancel_btn": "Hủy",
-        "time_tooltip": "Nhập số hoặc cuộn chuột để chỉnh giờ",
-        "name_label": "Tên / ghi chú báo thức",
-        "name_placeholder": "VD: Thức dậy, Uống nước...",
-        "default_alarm_name": "Báo thức",
-        "weekdays_label": "Lặp lại theo thứ (tùy chọn)",
-        "weekdays_short": {
-            1: "T2", 2: "T3", 3: "T4", 4: "T5", 5: "T6", 6: "T7", 7: "CN"
-        },
-        "weekdays_full": {
-            1: "Thứ Hai", 2: "Thứ Ba", 3: "Thứ Tư", 4: "Thứ Năm",
-            5: "Thứ Sáu", 6: "Thứ Bảy", 7: "Chủ Nhật"
-        },
-        "every_day": "Mỗi ngày",
-        "custom_dates_chk": "Chọn ngày cụ thể",
-        "add_date_btn": "+ Thêm ngày",
-        "repeat_chk": "Báo lại sau mỗi N phút",
-        "every_lbl": "Mỗi",
-        "max_lbl": "Tối đa",
-        "min_suffix": " phút",
-        "times_suffix": " lần",
-        "spin_tooltip": "Nhập số hoặc cuộn chuột",
-        "forever_chk": "Vô hạn",
-        "browse_music_btn": "♫  Chọn nhạc chuông",
-        "clear_music_tooltip": "Xóa nhạc",
-        "no_music": "Chưa chọn nhạc",
-        "speak_chk": "🔊 Đọc giờ và nội dung khi reo",
-        "tts_voice_lbl": "Giọng đọc:",
-        "tts_mode_auto": "Tự động (Piper VI khi dùng Tiếng Việt)",
-        "tts_mode_piper_vi": "Piper TTS (Tiếng Việt mặc định)",
-        "tts_mode_system": "Giọng hệ thống (System TTS)",
-        "tts_test_btn": "▶ Nghe thử",
-        "table_chk": "📋 Kèm bảng nội dung (thời khóa biểu / dữ liệu bảng)",
-        "table_title_lbl": "Tiêu đề bảng biểu:",
-        "table_title_placeholder": "VD: Thời khóa biểu học kỳ, Lịch làm việc...",
-        "table_add_row": "+ Hàng",
-        "table_del_row": "- Hàng",
-        "table_rename_row": "Đổi tên hàng",
-        "table_add_col": "+ Cột",
-        "table_del_col": "- Cột",
-        "table_rename_col": "Đổi tên cột",
-        "table_template_btn": "Mẫu bảng ▾",
-        "table_clear_btn": "Xóa bảng",
-        "table_tpl_periods": "Thời khóa biểu (Giờ / Môn / Phòng)",
-        "table_tpl_weekly": "Thời khóa biểu theo tuần (T2 - T7)",
-        "table_tpl_tasks": "Danh sách công việc / Ghi chú",
-        "table_speak_chk": "🔊 Đọc nội dung bảng khi báo thức reo",
-        "table_primary_lbl": "Nơi chứa mục chính:",
-        "table_axis_row": "Theo Hàng (đọc tên hàng rồi các cột)",
-        "table_axis_col": "Theo Cột (đọc tên cột rồi các hàng)",
-        "table_read_mode_lbl": "Chế độ đọc bảng:",
-        "table_mode_all": "Đọc toàn bộ bảng",
-        "table_mode_day_col": "Đọc theo ngày hôm nay (lọc Cột)",
-        "table_mode_day_row": "Đọc theo ngày hôm nay (lọc Hàng)",
-        "table_col_default": "Cột {i}",
-        "table_row_default": "Hàng {i}",
-        "table_header_tooltip": "Nhấp đúp vào tiêu đề cột hoặc hàng để đổi tên",
-        "table_rename_title": "Đổi tên cột",
-        "table_rename_prompt": "Nhập tên mới cho cột:",
-        "table_rename_row_title": "Đổi tên hàng",
-        "table_rename_row_prompt": "Nhập tên mới cho hàng:",
-        "dates_prefix": "Ngày: ",
-        "once": "Một lần",
-        "default_beep": "Tiếng bíp mặc định",
-        "voice_tag": "🔊 Đọc giờ",
-        "table_tag": "📋 Bảng {r}×{c}",
-        "snoozed_status": "⏳ Báo lại → {time} (lần {cur}/{total})",
-        "ring_badge": "⏰  ĐẾN GIỜ BÁO THỨC",
-        "snooze_btn": "Báo lại (+{m} phút)",
-        "stop_btn": "Tắt",
-        "ring_auto_snooze": "Lần {cur}/{total}  •  Tự báo lại sau {s} giây",
-        "ring_final": "Lần {cur}/{total}  •  Lần cuối",
-        "ring_scheduled": "Báo thức đã hẹn",
-        "choose_music_title": "Chọn file nhạc",
-        "audio_filter": "Tệp âm thanh (*.mp3 *.wav *.ogg *.flac)",
-        "choose_bg_title": "Chọn ảnh nền",
-        "image_filter": "Hình ảnh (*.png *.jpg *.jpeg *.webp *.bmp)",
-        "choose_piper_title": "Chọn file model Piper (.onnx)",
-        "onnx_filter": "Piper ONNX Model (*.onnx)",
-        "piper_title": "Piper TTS (ONNX)",
-        "piper_missing_pkg": "Chưa cài đặt thư viện 'piper-tts'.\nHãy cài bằng lệnh:\npip install piper-tts",
-        "piper_downloading": "Đang tải giọng tiếng Việt Piper...",
-        "piper_download_ok": "Đã tải xong giọng tiếng Việt Piper:\n{path}",
-        "piper_download_fail": "Tải giọng Piper thất bại:\n{err}",
-        "piper_model_missing": "Chưa tìm thấy model giọng Piper ONNX.\nBạn có muốn tải giọng tiếng Việt mặc định ngay bây giờ không?",
-        "piper_test_sample": "Xin chào! Đây là giọng đọc Piper TTS cho báo thức của bạn.",
-        "piper_synth_err": "Lỗi tạo giọng nói Piper TTS:\n{err}",
-        "tray_show": "Mở Báo thức",
-        "tray_add": "+ Thêm báo thức",
-        "tray_exit": "Thoát",
-    },
-}
-def tr(lang: str, key: str, **kwargs):
-    table = TRANSLATIONS.get(lang, TRANSLATIONS["en"])
-    val = table.get(key, TRANSLATIONS["en"].get(key, key))
-    if isinstance(val, str) and kwargs:
+TRANSLATIONS = {    "en": {        "app_title":"PyAlarm",        "settings_tooltip":"Settings",        "exit_btn":"Exit",        "exit_tooltip":"Exit application completely",        "settings_title":"Settings",        "settings_general":"General",        "settings_lang_lbl":"Language:",        "settings_ontop_chk":"Always keep ringing alarm window on top",        "settings_bg_group":"Background",        "settings_bg_default":"Default gradient",        "settings_change_bg":"🖼 Change Background",        "settings_reset_bg":"✕ Reset",        "settings_voices_group":"Piper ONNX Voices",        "settings_add_onnx":"+ Add ONNX...",        "settings_download_vi":"⬇ Download VI Piper",        "settings_remove_voice":"Remove",        "settings_test_voice":"▶ Test",        "settings_close":"Close",        "voice_name_title":"Voice display name",        "voice_name_prompt":"Enter a name for this ONNX voice:",        "voice_missing_tag":"[Missing file]",        "voice_select_first":"Please select a voice from the list first.",        "add_btn":"+  Add new alarm",        "section_alarms":"Your alarms",        "alarm_one":"{n} alarm",        "alarm_many":"{n} alarms",        "empty_alarms":"No alarms yet\nCreate your first alarm!",        "no_active_alarms":"No active alarms",        "next_in_s":"Next alarm in {s}s",        "next_in_dhm":"Next alarm in {d}d {h}h {m}m",        "next_in_hms":"Next alarm in {h}h {m}m {s}s",        "next_in_ms":"Next alarm in {m}m {s}s",        "new_alarm_title":"New alarm",        "create_alarm_btn":"+  Create alarm",        "edit_alarm_title":"Edit alarm",        "save_changes_btn":"Save changes",        "cancel_btn":"Cancel",        "time_tooltip":"Type numbers or scroll mouse wheel to change time",        "name_label":"Alarm note / name",        "name_placeholder":"e.g. Wake up, Drink water...",        "default_alarm_name":"Alarm",        "weekdays_label":"Repeat on weekdays (optional)",        "weekdays_short": {            1:"Mon",2:"Tue",3:"Wed",4:"Thu",5:"Fri",6:"Sat",7:"Sun"        },        "weekdays_full": {            1:"Monday",2:"Tuesday",3:"Wednesday",4:"Thursday",            5:"Friday",6:"Saturday",7:"Sunday"        },        "every_day":"Every day",        "custom_dates_chk":"Custom specific dates",        "add_date_btn":"+ Add date",        "repeat_chk":"Repeat ring every N minutes",        "every_lbl":"Every",        "max_lbl":"Max",        "min_suffix":" min",        "times_suffix":" times",        "spin_tooltip":"Type or scroll wheel",        "forever_chk":"Forever",        "browse_music_btn":"♫  Browse music",        "clear_music_tooltip":"Clear music",        "no_music":"No music selected",        "speak_chk":"🔊 Speak time and content when ringing",        "tts_voice_lbl":"Voice:",        "tts_mode_auto":"Auto (Piper VI when VI / System TTS)",        "tts_mode_piper_vi":"Piper TTS (Default VI)",        "tts_mode_system":"System TTS",        "tts_test_btn":"▶ Test",        "table_chk":"📋 Attach content table (timetable / custom data)",        "table_title_lbl":"Table title:",        "table_title_placeholder":"e.g. Weekly Timetable, Study Plan...",        "table_add_row":"+ Row",        "table_del_row":"- Row",        "table_rename_row":"Rename row",        "table_add_col":"+ Col",        "table_del_col":"- Col",        "table_rename_col":"Rename col",        "table_template_btn":"Templates ▾",        "table_clear_btn":"Clear",        "table_tpl_periods":"Timetable (Time / Subject / Room)",        "table_tpl_weekly":"Weekly Timetable (Mon - Sat)",        "table_tpl_tasks":"Checklist / Tasks",        "table_speak_chk":"🔊 Read table content aloud when ringing",        "table_primary_lbl":"Main item axis:",        "table_axis_row":"Rows (read row title + columns)",        "table_axis_col":"Columns (read column title + rows)",        "table_read_mode_lbl":"Read mode:",        "table_mode_all":"Read entire table",        "table_mode_day_col":"By today's date/day (match Column)",        "table_mode_day_row":"By today's date/day (match Row)",        "table_col_default":"Column {i}",        "table_row_default":"Row {i}",        "table_header_tooltip":"Double-click a column or row header to rename it",        "table_rename_title":"Rename column",        "table_rename_prompt":"Enter new column title:",        "table_rename_row_title":"Rename row",        "table_rename_row_prompt":"Enter new row title:",        "dates_prefix":"Dates: ",        "once":"Once",        "default_beep":"Default beep",        "voice_tag":"🔊 Voice",        "table_tag":"📋 Table {r}×{c}",        "snoozed_status":"⏳ Snoozed → {time} (next {cur}/{total})",        "ring_badge":"⏰  ALARM RINGING",        "snooze_btn":"Snooze (+{m}m)",        "stop_btn":"Stop",        "ring_auto_snooze":"Ring {cur}/{total}  •  Auto-snooze in {s}s",        "ring_final":"Ring {cur}/{total}  •  Final ring",        "ring_scheduled":"Scheduled alarm",        "choose_music_title":"Choose music",        "audio_filter":"Audio Files (*.mp3 *.wav *.ogg *.flac)",        "choose_bg_title":"Choose background image",        "image_filter":"Images (*.png *.jpg *.jpeg *.webp *.bmp)",        "choose_piper_title":"Choose Piper ONNX model",        "onnx_filter":"Piper ONNX Model (*.onnx)",        "piper_title":"Piper TTS (ONNX)",        "piper_missing_pkg":"The 'piper-tts' library is not installed.\nInstall it with:\npip install piper-tts",        "piper_downloading":"Downloading Vietnamese Piper voice...",        "piper_download_ok":"Vietnamese Piper voice downloaded successfully:\n{path}",        "piper_download_fail":"Failed to download Piper voice:\n{err}",        "piper_model_missing":"No Piper ONNX voice model found.\nWould you like to download the default Vietnamese voice now?",        "piper_test_sample":"Xin chào! Đây là giọng đọc Piper TTS cho báo thức của bạn.",        "piper_synth_err":"Piper TTS synthesis error:\n{err}",        "tray_show":"Open Alarm",        "tray_add":"+ New alarm",        "tray_exit":"Exit",    },    "vi": {        "app_title":"Báo thức",        "settings_tooltip":"Cài đặt",        "exit_btn":"Thoát",        "exit_tooltip":"Thoát hoàn toàn ứng dụng",        "settings_title":"Cài đặt",        "settings_general":"Chung",        "settings_lang_lbl":"Ngôn ngữ:",        "settings_ontop_chk":"Luôn hiển thị cửa sổ báo thức trên cùng (On top)",        "settings_bg_group":"Hình nền",        "settings_bg_default":"Nền chuyển sắc mặc định",        "settings_change_bg":"🖼 Đổi hình nền",        "settings_reset_bg":"✕ Đặt lại",        "settings_voices_group":"Giọng đọc Piper ONNX",        "settings_add_onnx":"+ Thêm ONNX...",        "settings_download_vi":"⬇ Tải Piper Tiếng Việt",        "settings_remove_voice":"Xóa",        "settings_test_voice":"▶ Nghe thử",        "settings_close":"Đóng",        "voice_name_title":"Tên hiển thị giọng đọc",        "voice_name_prompt":"Nhập tên gợi nhớ cho giọng ONNX này:",        "voice_missing_tag":"[Thiếu tệp]",        "voice_select_first":"Vui lòng chọn một giọng đọc trong danh sách trước.",        "add_btn":"+  Thêm báo thức mới",        "section_alarms":"Danh sách báo thức",        "alarm_one":"{n} báo thức",        "alarm_many":"{n} báo thức",        "empty_alarms":"Chưa có báo thức nào\nHãy tạo báo thức đầu tiên!",        "no_active_alarms":"Không có báo thức nào đang bật",        "next_in_s":"Báo thức sau {s} giây",        "next_in_dhm":"Báo thức sau {d} ngày {h} giờ {m} phút",        "next_in_hms":"Báo thức sau {h} giờ {m} phút {s} giây",        "next_in_ms":"Báo thức sau {m} phút {s} giây",        "new_alarm_title":"Tạo báo thức mới",        "create_alarm_btn":"+  Tạo báo thức",        "edit_alarm_title":"Chỉnh sửa báo thức",        "save_changes_btn":"Lưu thay đổi",        "cancel_btn":"Hủy",        "time_tooltip":"Nhập số hoặc cuộn chuột để chỉnh giờ",        "name_label":"Tên / ghi chú báo thức",        "name_placeholder":"VD: Thức dậy, Uống nước...",        "default_alarm_name":"Báo thức",        "weekdays_label":"Lặp lại theo thứ (tùy chọn)",        "weekdays_short": {            1:"T2",2:"T3",3:"T4",4:"T5",5:"T6",6:"T7",7:"CN"        },        "weekdays_full": {            1:"Thứ Hai",2:"Thứ Ba",3:"Thứ Tư",4:"Thứ Năm",            5:"Thứ Sáu",6:"Thứ Bảy",7:"Chủ Nhật"        },        "every_day":"Mỗi ngày",        "custom_dates_chk":"Chọn ngày cụ thể",        "add_date_btn":"+ Thêm ngày",        "repeat_chk":"Báo lại sau mỗi N phút",        "every_lbl":"Mỗi",        "max_lbl":"Tối đa",        "min_suffix":" phút",        "times_suffix":" lần",        "spin_tooltip":"Nhập số hoặc cuộn chuột",        "forever_chk":"Vô hạn",        "browse_music_btn":"♫  Chọn nhạc chuông",        "clear_music_tooltip":"Xóa nhạc",        "no_music":"Chưa chọn nhạc",        "speak_chk":"🔊 Đọc giờ và nội dung khi reo",        "tts_voice_lbl":"Giọng đọc:",        "tts_mode_auto":"Tự động (Piper VI khi dùng Tiếng Việt)",        "tts_mode_piper_vi":"Piper TTS (Tiếng Việt mặc định)",        "tts_mode_system":"Giọng hệ thống (System TTS)",        "tts_test_btn":"▶ Nghe thử",        "table_chk":"📋 Kèm bảng nội dung (thời khóa biểu / dữ liệu bảng)",        "table_title_lbl":"Tiêu đề bảng biểu:",        "table_title_placeholder":"VD: Thời khóa biểu học kỳ, Lịch làm việc...",        "table_add_row":"+ Hàng",        "table_del_row":"- Hàng",        "table_rename_row":"Đổi tên hàng",        "table_add_col":"+ Cột",        "table_del_col":"- Cột",        "table_rename_col":"Đổi tên cột",        "table_template_btn":"Mẫu bảng ▾",        "table_clear_btn":"Xóa bảng",        "table_tpl_periods":"Thời khóa biểu (Giờ / Môn / Phòng)",        "table_tpl_weekly":"Thời khóa biểu theo tuần (T2 - T7)",        "table_tpl_tasks":"Danh sách công việc / Ghi chú",        "table_speak_chk":"🔊 Đọc nội dung bảng khi báo thức reo",        "table_primary_lbl":"Nơi chứa mục chính:",        "table_axis_row":"Theo Hàng (đọc tên hàng rồi các cột)",        "table_axis_col":"Theo Cột (đọc tên cột rồi các hàng)",        "table_read_mode_lbl":"Chế độ đọc bảng:",        "table_mode_all":"Đọc toàn bộ bảng",        "table_mode_day_col":"Đọc theo ngày hôm nay (lọc Cột)",        "table_mode_day_row":"Đọc theo ngày hôm nay (lọc Hàng)",        "table_col_default":"Cột {i}",        "table_row_default":"Hàng {i}",        "table_header_tooltip":"Nhấp đúp vào tiêu đề cột hoặc hàng để đổi tên",        "table_rename_title":"Đổi tên cột",        "table_rename_prompt":"Nhập tên mới cho cột:",        "table_rename_row_title":"Đổi tên hàng",        "table_rename_row_prompt":"Nhập tên mới cho hàng:",        "dates_prefix":"Ngày: ",        "once":"Một lần",        "default_beep":"Tiếng bíp mặc định",        "voice_tag":"🔊 Đọc giờ",        "table_tag":"📋 Bảng {r}×{c}",        "snoozed_status":"⏳ Báo lại → {time} (lần {cur}/{total})",        "ring_badge":"⏰  ĐẾN GIỜ BÁO THỨC",        "snooze_btn":"Báo lại (+{m} phút)",        "stop_btn":"Tắt",        "ring_auto_snooze":"Lần {cur}/{total}  •  Tự báo lại sau {s} giây",        "ring_final":"Lần {cur}/{total}  •  Lần cuối",        "ring_scheduled":"Báo thức đã hẹn",        "choose_music_title":"Chọn file nhạc",        "audio_filter":"Tệp âm thanh (*.mp3 *.wav *.ogg *.flac)",        "choose_bg_title":"Chọn ảnh nền",        "image_filter":"Hình ảnh (*.png *.jpg *.jpeg *.webp *.bmp)",        "choose_piper_title":"Chọn file model Piper (.onnx)",        "onnx_filter":"Piper ONNX Model (*.onnx)",        "piper_title":"Piper TTS (ONNX)",        "piper_missing_pkg":"Chưa cài đặt thư viện 'piper-tts'.\nHãy cài bằng lệnh:\npip install piper-tts",        "piper_downloading":"Đang tải giọng tiếng Việt Piper...",        "piper_download_ok":"Đã tải xong giọng tiếng Việt Piper:\n{path}",        "piper_download_fail":"Tải giọng Piper thất bại:\n{err}",        "piper_model_missing":"Chưa tìm thấy model giọng Piper ONNX.\nBạn có muốn tải giọng tiếng Việt mặc định ngay bây giờ không?",        "piper_test_sample":"Xin chào! Đây là giọng đọc Piper TTS cho báo thức của bạn.",        "piper_synth_err":"Lỗi tạo giọng nói Piper TTS:\n{err}",        "tray_show":"Mở Báo thức",        "tray_add":"+ Thêm báo thức",        "tray_exit":"Thoát",    },}
+def tr(lang:str,key:str,**kwargs):
+    table = TRANSLATIONS.get(lang,TRANSLATIONS["en"])
+    val = table.get(key,TRANSLATIONS["en"].get(key,key))
+    if isinstance(val,str) and kwargs:
         return val.format(**kwargs)
     return val
 def normalize_voice_entries(raw_voices) -> list:
     """Normalize saved ONNX voice list and auto-discover models in PIPER_VOICES_DIR."""
     voices = []
     seen = set()
-    def _add(name: str, path: str):
+    def _add(name:str,path:str):
         if not path:
             return
         norm = os.path.normcase(os.path.abspath(path))
         if norm in seen:
             return
         seen.add(norm)
-        display = (name or "").strip() or Path(path).stem
-        voices.append({"name": display, "path": path})
+        display = (name or"").strip() or Path(path).stem
+        voices.append({"name":display,"path":path})
     for item in (raw_voices or []):
-        if isinstance(item, dict):
-            _add(item.get("name", ""), item.get("path", ""))
-        elif isinstance(item, str):
-            _add(Path(item).stem, item)
+        if isinstance(item,dict):
+            _add(item.get("name",""),item.get("path",""))
+        elif isinstance(item,str):
+            _add(Path(item).stem,item)
     if os.path.isdir(PIPER_VOICES_DIR):
         for fname in sorted(os.listdir(PIPER_VOICES_DIR)):
             if fname.lower().endswith(".onnx"):
-                fpath = os.path.join(PIPER_VOICES_DIR, fname)
-                _add(Path(fname).stem, fpath)
+                fpath = os.path.join(PIPER_VOICES_DIR,fname)
+                _add(Path(fname).stem,fpath)
     return voices
-def find_piper_vi_model(custom_path: str = "", voices: list = None) -> str:
+def find_piper_vi_model(custom_path:str="",voices:list=None) -> str:
     if custom_path and os.path.isfile(custom_path):
         return custom_path
-    candidates = [
-        os.path.join(PIPER_VOICES_DIR, f"{DEFAULT_PIPER_VI_MODEL}.onnx"),
-        os.path.join(BASE_DIR, f"{DEFAULT_PIPER_VI_MODEL}.onnx"),
-    ]
+    candidates = [        os.path.join(PIPER_VOICES_DIR,f"{DEFAULT_PIPER_VI_MODEL}.onnx"),        os.path.join(BASE_DIR,f"{DEFAULT_PIPER_VI_MODEL}.onnx"),    ]
     for path in candidates:
         if os.path.isfile(path):
             return path
     for v in (voices or []):
-        p = v.get("path", "")
+        p = v.get("path","")
         if p and os.path.isfile(p):
             return p
     if os.path.isdir(PIPER_VOICES_DIR):
         for fname in sorted(os.listdir(PIPER_VOICES_DIR)):
             if fname.lower().endswith(".onnx"):
-                return os.path.join(PIPER_VOICES_DIR, fname)
+                return os.path.join(PIPER_VOICES_DIR,fname)
     return ""
-def _is_generic_header(hdr: str) -> bool:
-    s = (hdr or "").strip().lower()
+def _is_generic_header(hdr:str) -> bool:
+    s = (hdr or"").strip().lower()
     if not s:
         return True
-    if re.fullmatch(r"(column|col|cột|row|hàng)\s*\d+", s):
+    if re.fullmatch(r"(column|col|cột|row|hàng)\s*\d+",s):
         return True
-    if re.fullmatch(r"\d+", s):
+    if re.fullmatch(r"\d+",s):
         return True
     return False
-_DAY_SYNONYMS = {
-    1: ["thứ 2", "thứ hai", "thu 2", "thu hai", "t2", "monday", "mon"],
-    2: ["thứ 3", "thứ ba", "thu 3", "thu ba", "t3", "tuesday", "tue"],
-    3: ["thứ 4", "thứ tư", "thu 4", "thu tu", "t4", "wednesday", "wed"],
-    4: ["thứ 5", "thứ năm", "thu 5", "thu nam", "t5", "thursday", "thu"],
-    5: ["thứ 6", "thứ sáu", "thu 6", "thu sau", "t6", "friday", "fri"],
-    6: ["thứ 7", "thứ bảy", "thu 7", "thu bay", "t7", "saturday", "sat"],
-    7: ["chủ nhật", "chu nhat", "cn", "sunday", "sun"],
-}
-def text_matches_date(text: str, target_date: QDate) -> bool:
-    s = re.sub(r"\s+", " ", (text or "").strip().lower())
+_DAY_SYNONYMS = {    1: ["thứ 2","thứ hai","thu 2","thu hai","t2","monday","mon"],    2: ["thứ 3","thứ ba","thu 3","thu ba","t3","tuesday","tue"],    3: ["thứ 4","thứ tư","thu 4","thu tu","t4","wednesday","wed"],    4: ["thứ 5","thứ năm","thu 5","thu nam","t5","thursday","thu"],    5: ["thứ 6","thứ sáu","thu 6","thu sau","t6","friday","fri"],    6: ["thứ 7","thứ bảy","thu 7","thu bay","t7","saturday","sat"],    7: ["chủ nhật","chu nhat","cn","sunday","sun"],}
+def text_matches_date(text:str,target_date:QDate) -> bool:
+    s = re.sub(r"\s+"," ", (text or"").strip().lower())
     if not s:
         return False
-    date_tokens = [
-        target_date.toString("dd/MM/yyyy").lower(),
-        target_date.toString("d/M/yyyy").lower(),
-        target_date.toString("dd/MM").lower(),
-        target_date.toString("d/M").lower(),
-        target_date.toString("dd-MM-yyyy").lower(),
-        target_date.toString("dd-MM").lower(),
-        target_date.toString(Qt.ISODate).lower(),
-    ]
+    date_tokens = [        target_date.toString("dd/MM/yyyy").lower(),        target_date.toString("d/M/yyyy").lower(),        target_date.toString("dd/MM").lower(),        target_date.toString("d/M").lower(),        target_date.toString("dd-MM-yyyy").lower(),        target_date.toString("dd-MM").lower(),        target_date.toString(Qt.ISODate).lower(),    ]
     for dt_tok in date_tokens:
         if dt_tok and dt_tok in s:
             return True
     dow = target_date.dayOfWeek()
     for syn in _DAY_SYNONYMS.get(dow, []):
-        if re.search(rf"(?<!\w){re.escape(syn)}(?!\w)", s):
+        if re.search(rf"(?<!\w){re.escape(syn)}(?!\w)",s):
             return True
     return False
-def get_table_day_matches(
-    headers: list,
-    row_headers: list,
-    trows: list,
-    read_mode: str,
-    target_date: QDate,
-):
+def get_table_day_matches(    headers:list,    row_headers:list,    trows:list,    read_mode:str,    target_date:QDate,):
     """Return (matched_col_indices, matched_row_indices) for day-filtered modes."""
     num_rows = len(trows)
-    num_cols = max(len(headers), max((len(r) for r in trows), default=0))
+    num_cols = max(len(headers),max((len(r)for r in trows),default=0))
     if read_mode == "day_col":
-        matched_cols = [
-            c for c in range(num_cols)
-            if c < len(headers) and text_matches_date(headers[c], target_date)
-        ]
+        matched_cols = [            c for c in range(num_cols)            if c<len(headers)and text_matches_date(headers[c],target_date)        ]
         return matched_cols, list(range(num_rows))
     if read_mode == "day_row":
         matched_rows = []
         for r in range(num_rows):
             rh = row_headers[r] if r < len(row_headers) else ""
-            if text_matches_date(rh, target_date):
+            if text_matches_date(rh,target_date):
                 matched_rows.append(r)
-            elif _is_generic_header(rh) and trows[r] and text_matches_date(trows[r][0], target_date):
+            elif _is_generic_header(rh) and trows[r] and text_matches_date(trows[r][0],target_date):
                 matched_rows.append(r)
         return list(range(num_cols)), matched_rows
     return list(range(num_cols)), list(range(num_rows))
-def build_alarm_speech_text(
-    row,
-    lang: str,
-    force_vi: bool = False,
-    target_dt: QDateTime = None,
-) -> str:
-    use_vi = force_vi or (lang == "vi")
+def build_alarm_speech_text(    row,    lang:str,    force_vi:bool=False,    target_dt:QDateTime=None,) -> str:
+    use_vi = force_vi or (lang=="vi")
     now = target_dt if target_dt is not None else QDateTime.currentDateTime()
-    note = (getattr(row, "name", "") or "").strip()
-    has_note = bool(note and note.lower() not in ("alarm", "báo thức"))
+    note = (getattr(row,"name","")or"").strip()
+    has_note = bool(note and note.lower()not in ("alarm","báo thức"))
     parts = []
     if use_vi:
         parts.append(f"Bây giờ là {now.toString('HH')} giờ {now.toString('mm')} phút.")
@@ -435,27 +139,21 @@ def build_alarm_speech_text(
         parts.append(f"It is {now.toString('HH:mm')}.")
     if has_note:
         parts.append(f"{note}.")
-    if getattr(row, "table_enabled", False) and getattr(row, "speak_table", True):
-        table_title = (getattr(row, "table_title", "") or "").strip()
+    if getattr(row,"table_enabled",False) and getattr(row,"speak_table",True):
+        table_title = (getattr(row,"table_title","")or"").strip()
         if table_title:
             parts.append(f"{table_title}.")
-        headers = getattr(row, "table_headers", []) or []
-        row_headers = getattr(row, "table_row_headers", []) or []
-        trows = getattr(row, "table_rows", []) or []
-        primary_axis = getattr(row, "table_primary_axis", "row") or "row"
-        read_mode = getattr(row, "table_read_mode", "all") or "all"
+        headers = getattr(row,"table_headers", []) or []
+        row_headers = getattr(row,"table_row_headers", []) or []
+        trows = getattr(row,"table_rows", []) or []
+        primary_axis = getattr(row,"table_primary_axis","row") or "row"
+        read_mode = getattr(row,"table_read_mode","all") or "all"
         num_rows = len(trows)
-        num_cols = max(len(headers), max((len(r) for r in trows), default=0))
-        if read_mode in ("day_col", "day_row"):
-            sel_cols, sel_rows = get_table_day_matches(
-                headers, row_headers, trows, read_mode, now.date()
-            )
-            if (read_mode == "day_col" and not sel_cols) or (read_mode == "day_row" and not sel_rows):
-                parts.append(
-                    "Hôm nay không có mục nào trong bảng."
-                    if use_vi else
-                    "There are no table entries for today."
-                )
+        num_cols = max(len(headers),max((len(r)for r in trows),default=0))
+        if read_mode in ("day_col","day_row"):
+            sel_cols, sel_rows = get_table_day_matches(                headers,row_headers,trows,read_mode,now.date()            )
+            if (read_mode=="day_col"and not sel_cols) or (read_mode=="day_row"and not sel_rows):
+                parts.append(                    "Hôm nay không có mục nào trong bảng."                    if use_vi else                    "There are no table entries for today."                )
                 return " ".join(parts)
         else:
             sel_cols = list(range(num_cols))
@@ -466,8 +164,8 @@ def build_alarm_speech_text(
                 ch = headers[c].strip() if c < len(headers) else ""
                 cell_phrases = []
                 for r in sel_rows:
-                    raw_val = trows[r][c] if (r < len(trows) and c < len(trows[r])) else ""
-                    val = (raw_val or "").strip()
+                    raw_val = trows[r][c] if (r<len(trows)and c<len(trows[r])) else ""
+                    val = (raw_val or"").strip()
                     if not val:
                         continue
                     rh = row_headers[r].strip() if r < len(row_headers) else ""
@@ -486,8 +184,8 @@ def build_alarm_speech_text(
                 rh = row_headers[r].strip() if r < len(row_headers) else ""
                 cell_phrases = []
                 for c in sel_cols:
-                    raw_val = trows[r][c] if (r < len(trows) and c < len(trows[r])) else ""
-                    val = (raw_val or "").strip()
+                    raw_val = trows[r][c] if (r<len(trows)and c<len(trows[r])) else ""
+                    val = (raw_val or"").strip()
                     if not val:
                         continue
                     ch = headers[c].strip() if c < len(headers) else ""
@@ -504,14 +202,14 @@ def build_alarm_speech_text(
         if row_sentences:
             parts.extend(row_sentences)
     return " ".join(parts)
-def compute_next_trigger_dt(alarm_dict: dict, current_dt: QDateTime):
+def compute_next_trigger_dt(alarm_dict:dict,current_dt:QDateTime):
     """Pure schedule calculation usable by both GUI AlarmRow and CLI."""
-    if not alarm_dict.get("enabled", True):
+    if not alarm_dict.get("enabled",True):
         return None
     t = alarm_dict.get("time")
-    if isinstance(t, str):
-        t = QTime.fromString(t, "HH:mm")
-    if not isinstance(t, QTime) or not t.isValid():
+    if isinstance(t,str):
+        t = QTime.fromString(t,"HH:mm")
+    if not isinstance(t,QTime) or not t.isValid():
         return None
     weekdays = list(alarm_dict.get("weekdays", []))
     custom_dates = list(alarm_dict.get("custom_dates", []))
@@ -519,104 +217,84 @@ def compute_next_trigger_dt(alarm_dict: dict, current_dt: QDateTime):
     now_time = current_dt.time()
     if not weekdays and not custom_dates:
         target_date = today if t > now_time else today.addDays(1)
-        return QDateTime(target_date, t)
+        return QDateTime(target_date,t)
     best = None
     if weekdays:
-        for offset in range(0, 8):
+        for offset in range(0,8):
             d = today.addDays(offset)
             if d.dayOfWeek() in weekdays:
                 if offset == 0 and t <= now_time:
                     continue
-                cand = QDateTime(d, t)
+                cand = QDateTime(d,t)
                 if best is None or cand < best:
                     best = cand
                 break
     for iso in custom_dates:
-        d = QDate.fromString(iso, Qt.ISODate)
+        d = QDate.fromString(iso,Qt.ISODate)
         if not d.isValid():
             continue
-        cand = QDateTime(d, t)
+        cand = QDateTime(d,t)
         if cand > current_dt:
             if best is None or cand < best:
                 best = cand
     return best
 def load_config_data() -> dict:
-    default_cfg = {
-        "language": "en",
-        "background_image": "",
-        "alarm_on_top": True,
-        "piper_model_path": "",
-        "piper_voices": [],
-        "alarms": [],
-    }
+    default_cfg = {        "language":"en",        "background_image":"",        "alarm_on_top":True,        "piper_model_path":"",        "piper_voices": [],        "alarms": [],    }
     if not os.path.isfile(CONFIG_FILE):
         default_cfg["piper_voices"] = normalize_voice_entries([])
         return default_cfg
     try:
-        with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+        with open(CONFIG_FILE,"r",encoding="utf-8") as f:
             payload = json.load(f)
-    except (OSError, json.JSONDecodeError):
+    except (OSError,json.JSONDecodeError):
         default_cfg["piper_voices"] = normalize_voice_entries([])
         return default_cfg
     cfg = dict(default_cfg)
     if payload.get("language") in TRANSLATIONS:
         cfg["language"] = payload["language"]
-    cfg["background_image"] = payload.get("background_image", "")
-    cfg["alarm_on_top"] = bool(payload.get("alarm_on_top", True))
-    cfg["piper_model_path"] = payload.get("piper_model_path", "")
+    cfg["background_image"] = payload.get("background_image","")
+    cfg["alarm_on_top"] = bool(payload.get("alarm_on_top",True))
+    cfg["piper_model_path"] = payload.get("piper_model_path","")
     cfg["piper_voices"] = normalize_voice_entries(payload.get("piper_voices", []))
     if cfg["piper_model_path"] and os.path.isfile(cfg["piper_model_path"]):
-        cfg["piper_voices"] = normalize_voice_entries(
-            cfg["piper_voices"] + [{"name": Path(cfg["piper_model_path"]).stem, "path": cfg["piper_model_path"]}]
-        )
-    cfg["alarms"] = payload.get("alarms", []) if isinstance(payload.get("alarms"), list) else []
+        cfg["piper_voices"] = normalize_voice_entries(            cfg["piper_voices"]+ [{"name":Path(cfg["piper_model_path"]).stem,"path":cfg["piper_model_path"]}]        )
+    cfg["alarms"] = payload.get("alarms", []) if isinstance(payload.get("alarms"),list) else []
     return cfg
-def save_config_data(payload: dict):
+def save_config_data(payload:dict):
     try:
-        with open(CONFIG_FILE, "w", encoding="utf-8") as f:
-            json.dump(payload, f, ensure_ascii=False, indent=2)
+        with open(CONFIG_FILE,"w",encoding="utf-8") as f:
+            json.dump(payload,f,ensure_ascii=False,indent=2)
     except OSError:
         pass
 class PiperDownloadThread(QThread):
     finished_ok = Signal(str)
     failed = Signal(str)
-    def __init__(self, target_dir: str, model_name: str = DEFAULT_PIPER_VI_MODEL, parent=None):
+    def __init__(self,target_dir:str,model_name:str=DEFAULT_PIPER_VI_MODEL,parent=None):
         super().__init__(parent)
         self.target_dir = target_dir
         self.model_name = model_name
     def run(self):
         try:
-            os.makedirs(self.target_dir, exist_ok=True)
+            os.makedirs(self.target_dir,exist_ok=True)
             if HAS_PIPER_DOWNLOAD and piper_download_voice is not None:
-                piper_download_voice(self.model_name, Path(self.target_dir))
-                onnx_path = os.path.join(self.target_dir, f"{self.model_name}.onnx")
+                piper_download_voice(self.model_name,Path(self.target_dir))
+                onnx_path = os.path.join(self.target_dir,f"{self.model_name}.onnx")
                 if os.path.isfile(onnx_path):
                     self.finished_ok.emit(onnx_path)
                     return
-            onnx_path = os.path.join(self.target_dir, f"{self.model_name}.onnx")
-            json_path = os.path.join(self.target_dir, f"{self.model_name}.onnx.json")
-            for url, dst in (
-                (PIPER_VI_ONNX_URL, onnx_path),
-                (PIPER_VI_JSON_URL, json_path),
-            ):
+            onnx_path = os.path.join(self.target_dir,f"{self.model_name}.onnx")
+            json_path = os.path.join(self.target_dir,f"{self.model_name}.onnx.json")
+            for url, dst in (                (PIPER_VI_ONNX_URL,onnx_path),                (PIPER_VI_JSON_URL,json_path),            ):
                 tmp_dst = dst + ".part"
-                urllib.request.urlretrieve(url, tmp_dst)
-                os.replace(tmp_dst, dst)
+                urllib.request.urlretrieve(url,tmp_dst)
+                os.replace(tmp_dst,dst)
             self.finished_ok.emit(onnx_path)
         except Exception as exc:
             self.failed.emit(str(exc))
 class PiperSynthThread(QThread):
-    finished_wav = Signal(str, int, object)
-    failed = Signal(str, int)
-    def __init__(
-        self,
-        model_path: str,
-        text: str,
-        out_wav: str,
-        request_id: int,
-        cached_voice=None,
-        parent=None,
-    ):
+    finished_wav = Signal(str,int,object)
+    failed = Signal(str,int)
+    def __init__(        self,        model_path:str,        text:str,        out_wav:str,        request_id:int,        cached_voice=None,        parent=None,    ):
         super().__init__(parent)
         self.model_path = model_path
         self.text = text
@@ -632,28 +310,28 @@ class PiperSynthThread(QThread):
                 cfg_path = self.model_path + ".json"
                 if os.path.isfile(cfg_path):
                     try:
-                        voice = PiperVoice.load(self.model_path, config_path=cfg_path)
+                        voice = PiperVoice.load(self.model_path,config_path=cfg_path)
                     except TypeError:
-                        voice = PiperVoice.load(self.model_path, cfg_path)
+                        voice = PiperVoice.load(self.model_path,cfg_path)
                 else:
                     voice = PiperVoice.load(self.model_path)
-            with wave.open(self.out_wav, "wb") as wav_file:
-                if hasattr(voice, "synthesize_wav"):
-                    voice.synthesize_wav(self.text, wav_file)
+            with wave.open(self.out_wav,"wb") as wav_file:
+                if hasattr(voice,"synthesize_wav"):
+                    voice.synthesize_wav(self.text,wav_file)
                 else:
-                    voice.synthesize(self.text, wav_file)
-            self.finished_wav.emit(self.out_wav, self.request_id, voice)
+                    voice.synthesize(self.text,wav_file)
+            self.finished_wav.emit(self.out_wav,self.request_id,voice)
         except Exception as exc:
-            self.failed.emit(str(exc), self.request_id)
+            self.failed.emit(str(exc),self.request_id)
 class AlarmTTSEngine(QObject):
     """Independent TTS & Piper voice manager decoupled from UI windows."""
     speaking_started = Signal(bool)
     speaking_finished = Signal(bool)
-    synth_failed = Signal(str, bool)
+    synth_failed = Signal(str,bool)
     download_finished = Signal(str)
     download_failed = Signal(str)
     voices_changed = Signal(list)
-    def __init__(self, parent=None):
+    def __init__(self,parent=None):
         super().__init__(parent)
         self.voices = normalize_voice_entries([])
         self.default_model_path = ""
@@ -663,10 +341,7 @@ class AlarmTTSEngine(QObject):
         self._synth_request_id = 0
         self._active_is_preview = False
         self._tts_wav_idx = 0
-        self._tts_wav_files = [
-            os.path.join(tempfile.gettempdir(), "pyalarm_piper_0.wav"),
-            os.path.join(tempfile.gettempdir(), "pyalarm_piper_1.wav"),
-        ]
+        self._tts_wav_files = [            os.path.join(tempfile.gettempdir(),"pyalarm_piper_0.wav"),            os.path.join(tempfile.gettempdir(),"pyalarm_piper_1.wav"),        ]
         self.tts_player = QMediaPlayer(self)
         self.tts_audio = QAudioOutput(self)
         self.tts_player.setAudioOutput(self.tts_audio)
@@ -675,7 +350,7 @@ class AlarmTTSEngine(QObject):
         self.system_tts = None
         if HAS_TTS:
             try:
-                self.system_tts = QTextToSpeech("winrt", self)
+                self.system_tts = QTextToSpeech("winrt",self)
                 self.system_tts.stateChanged.connect(self._on_system_tts_state_changed)
             except Exception:
                 try:
@@ -683,41 +358,38 @@ class AlarmTTSEngine(QObject):
                     self.system_tts.stateChanged.connect(self._on_system_tts_state_changed)
                 except Exception:
                     self.system_tts = None
-    def configure(self, voices: list, default_model_path: str = ""):
+    def configure(self,voices:list,default_model_path:str=""):
         self.voices = normalize_voice_entries(voices)
-        self.default_model_path = default_model_path or find_piper_vi_model("", self.voices)
+        self.default_model_path = default_model_path or find_piper_vi_model("",self.voices)
         self.voices_changed.emit(self.voices)
-    def add_onnx_voice(self, path: str, name: str = "") -> bool:
+    def add_onnx_voice(self,path:str,name:str="") -> bool:
         if not path or not os.path.isfile(path):
             return False
-        display = (name or "").strip() or Path(path).stem
+        display = (name or"").strip() or Path(path).stem
         norm_new = os.path.normcase(os.path.abspath(path))
         updated = []
         replaced = False
         for v in self.voices:
             if os.path.normcase(os.path.abspath(v["path"])) == norm_new:
-                updated.append({"name": display, "path": path})
+                updated.append({"name":display,"path":path})
                 replaced = True
             else:
                 updated.append(v)
         if not replaced:
-            updated.append({"name": display, "path": path})
+            updated.append({"name":display,"path":path})
         self.voices = updated
         if not self.default_model_path:
             self.default_model_path = path
         self.voices_changed.emit(self.voices)
         return True
-    def remove_onnx_voice(self, path: str):
+    def remove_onnx_voice(self,path:str):
         norm_target = os.path.normcase(os.path.abspath(path))
-        self.voices = [
-            v for v in self.voices
-            if os.path.normcase(os.path.abspath(v["path"])) != norm_target
-        ]
-        self._voice_cache.pop(norm_target, None)
+        self.voices = [            v for v in self.voices            if os.path.normcase(os.path.abspath(v["path"]))!=norm_target        ]
+        self._voice_cache.pop(norm_target,None)
         if self.default_model_path and os.path.normcase(os.path.abspath(self.default_model_path)) == norm_target:
-            self.default_model_path = find_piper_vi_model("", self.voices)
+            self.default_model_path = find_piper_vi_model("",self.voices)
         self.voices_changed.emit(self.voices)
-    def resolve_piper_model(self, tts_mode: str, lang: str) -> str:
+    def resolve_piper_model(self,tts_mode:str,lang:str) -> str:
         """Resolve which ONNX model path to use, or empty string for System TTS."""
         if tts_mode == "system":
             return ""
@@ -727,14 +399,14 @@ class AlarmTTSEngine(QObject):
             explicit_path = tts_mode[6:]
             if os.path.isfile(explicit_path):
                 return explicit_path
-            return find_piper_vi_model(self.default_model_path, self.voices)
+            return find_piper_vi_model(self.default_model_path,self.voices)
         if tts_mode == "piper_vi":
-            return find_piper_vi_model(self.default_model_path, self.voices)
+            return find_piper_vi_model(self.default_model_path,self.voices)
         if lang == "vi":
-            return find_piper_vi_model(self.default_model_path, self.voices)
+            return find_piper_vi_model(self.default_model_path,self.voices)
         return ""
-    def can_speak(self, tts_mode: str, lang: str) -> bool:
-        if self.resolve_piper_model(tts_mode, lang):
+    def can_speak(self,tts_mode:str,lang:str) -> bool:
+        if self.resolve_piper_model(tts_mode,lang):
             return True
         return self.system_tts is not None
     def is_busy(self) -> bool:
@@ -742,11 +414,7 @@ class AlarmTTSEngine(QObject):
             return True
         if self.tts_player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
             return True
-        if (
-            self.system_tts is not None
-            and QTextToSpeech is not None
-            and self.system_tts.state() == QTextToSpeech.State.Speaking
-        ):
+        if (            self.system_tts is not None            and QTextToSpeech is not None            and self.system_tts.state()==QTextToSpeech.State.Speaking        ):
             return True
         return False
     def is_downloading(self) -> bool:
@@ -754,35 +422,35 @@ class AlarmTTSEngine(QObject):
     def download_default_vi(self):
         if self.is_downloading():
             return
-        t = PiperDownloadThread(PIPER_VOICES_DIR, DEFAULT_PIPER_VI_MODEL, self)
+        t = PiperDownloadThread(PIPER_VOICES_DIR,DEFAULT_PIPER_VI_MODEL,self)
         t.finished_ok.connect(self._on_download_ok)
         t.failed.connect(self.download_failed.emit)
-        t.finished.connect(lambda th=t: self._on_download_thread_finished(th))
+        t.finished.connect(lambda th=t:self._on_download_thread_finished(th))
         self._piper_download_thread = t
         t.start()
-    def _on_download_ok(self, onnx_path: str):
-        self.add_onnx_voice(onnx_path, Path(onnx_path).stem)
+    def _on_download_ok(self,onnx_path:str):
+        self.add_onnx_voice(onnx_path,Path(onnx_path).stem)
         self.default_model_path = onnx_path
         self.download_finished.emit(onnx_path)
-    def _on_download_thread_finished(self, th):
+    def _on_download_thread_finished(self,th):
         if self._piper_download_thread is th:
             self._piper_download_thread = None
         th.deleteLater()
-    def _on_synth_thread_finished(self, th):
+    def _on_synth_thread_finished(self,th):
         if self._piper_synth_thread is th:
             self._piper_synth_thread = None
         th.deleteLater()
-    def speak_alarm(self, row, lang: str, is_preview: bool = False):
-        tts_mode = getattr(row, "tts_mode", "auto")
-        model_path = self.resolve_piper_model(tts_mode, lang)
+    def speak_alarm(self,row,lang:str,is_preview:bool=False):
+        tts_mode = getattr(row,"tts_mode","auto")
+        model_path = self.resolve_piper_model(tts_mode,lang)
         if model_path:
-            force_vi = (lang == "vi") or ("vi_" in os.path.basename(model_path).lower()) or (tts_mode == "piper_vi")
-            msg = build_alarm_speech_text(row, lang, force_vi=force_vi)
-            self.speak_piper_text(msg, model_path, is_preview=is_preview)
+            force_vi = (lang=="vi") or ("vi_"in os.path.basename(model_path).lower()) or (tts_mode=="piper_vi")
+            msg = build_alarm_speech_text(row,lang,force_vi=force_vi)
+            self.speak_piper_text(msg,model_path,is_preview=is_preview)
         else:
-            msg = build_alarm_speech_text(row, lang, force_vi=False)
-            self.speak_system_text(msg, lang, is_preview=is_preview)
-    def speak_piper_text(self, text: str, model_path: str, is_preview: bool = False):
+            msg = build_alarm_speech_text(row,lang,force_vi=False)
+            self.speak_system_text(msg,lang,is_preview=is_preview)
+    def speak_piper_text(self,text:str,model_path:str,is_preview:bool=False):
         if self._piper_synth_thread is not None and self._piper_synth_thread.isRunning():
             return
         self._synth_request_id += 1
@@ -794,25 +462,13 @@ class AlarmTTSEngine(QObject):
         out_wav = self._tts_wav_files[self._tts_wav_idx]
         norm_key = os.path.normcase(os.path.abspath(model_path))
         cached = self._voice_cache.get(norm_key)
-        t = PiperSynthThread(
-            model_path=model_path,
-            text=text,
-            out_wav=out_wav,
-            request_id=req_id,
-            cached_voice=cached,
-            parent=self,
-        )
-        t.finished_wav.connect(
-            lambda wav, rid, voice, nk=norm_key, prev=is_preview:
-            self._on_piper_synth_done(wav, rid, voice, nk, prev)
-        )
+        t = PiperSynthThread(            model_path=model_path,            text=text,            out_wav=out_wav,            request_id=req_id,            cached_voice=cached,            parent=self,        )
+        t.finished_wav.connect(            lambda wav,rid,voice,nk=norm_key,prev=is_preview:            self._on_piper_synth_done(wav,rid,voice,nk,prev)        )
         t.failed.connect(self._on_piper_synth_failed)
-        t.finished.connect(lambda th=t: self._on_synth_thread_finished(th))
+        t.finished.connect(lambda th=t:self._on_synth_thread_finished(th))
         self._piper_synth_thread = t
         t.start()
-    def _on_piper_synth_done(
-        self, wav_path: str, request_id: int, voice, norm_key: str, is_preview: bool
-    ):
+    def _on_piper_synth_done(        self,wav_path:str,request_id:int,voice,norm_key:str,is_preview:bool    ):
         self._voice_cache[norm_key] = voice
         if request_id != self._synth_request_id:
             return
@@ -821,21 +477,21 @@ class AlarmTTSEngine(QObject):
         self.tts_audio.setVolume(1.0)
         self.tts_player.setSource(QUrl.fromLocalFile(wav_path))
         self.tts_player.play()
-    def _on_piper_synth_failed(self, err: str, request_id: int):
+    def _on_piper_synth_failed(self,err:str,request_id:int):
         if request_id != self._synth_request_id:
             return
-        self.synth_failed.emit(err, self._active_is_preview)
-    def _on_piper_playback_changed(self, state):
+        self.synth_failed.emit(err,self._active_is_preview)
+    def _on_piper_playback_changed(self,state):
         if state == QMediaPlayer.PlaybackState.StoppedState:
             self.speaking_finished.emit(self._active_is_preview)
-    def speak_system_text(self, text: str, lang: str = "en", is_preview: bool = False):
+    def speak_system_text(self,text:str,lang:str="en",is_preview:bool=False):
         if self.system_tts is None:
-            self.synth_failed.emit("System TTS unavailable", is_preview)
+            self.synth_failed.emit("System TTS unavailable",is_preview)
             return
         try:
             voices = self.system_tts.availableVoices()
             if not voices:
-                self.synth_failed.emit("No System TTS voices available", is_preview)
+                self.synth_failed.emit("No System TTS voices available",is_preview)
                 return
             vi_voice = None
             en_voice = None
@@ -854,8 +510,8 @@ class AlarmTTSEngine(QObject):
             self.system_tts.setVolume(1.0)
             self.system_tts.say(text)
         except Exception as exc:
-            self.synth_failed.emit(str(exc), is_preview)
-    def _on_system_tts_state_changed(self, state):
+            self.synth_failed.emit(str(exc),is_preview)
+    def _on_system_tts_state_changed(self,state):
         if QTextToSpeech is not None and state == QTextToSpeech.State.Ready:
             self.speaking_finished.emit(self._active_is_preview)
     def stop(self):
@@ -869,8 +525,8 @@ class AlarmTTSEngine(QObject):
                 pass
     def shutdown(self):
         self.stop()
-        for attr in ("_piper_synth_thread", "_piper_download_thread"):
-            th = getattr(self, attr, None)
+        for attr in ("_piper_synth_thread","_piper_download_thread"):
+            th = getattr(self,attr,None)
             if th is not None:
                 try:
                     if th.isRunning():
@@ -919,21 +575,13 @@ Conventions:
   - --repeat accepts MIN:COUNT (e.g. 5:3) or MIN:forever (e.g. 10:forever).
   - --voice accepts `auto`, `system`, a registered ONNX voice name, or a .onnx path.
 """
-def _parse_days_arg(days_str: str) -> list:
-    if not days_str or days_str.strip().lower() in ("none", "clear"):
+def _parse_days_arg(days_str:str) -> list:
+    if not days_str or days_str.strip().lower() in ("none","clear"):
         return []
     raw = days_str.strip().lower()
-    if raw in ("all", "everyday", "daily"):
-        return [1, 2, 3, 4, 5, 6, 7]
-    mapping = {
-        "1": 1, "mon": 1, "monday": 1, "t2": 1,
-        "2": 2, "tue": 2, "tuesday": 2, "t3": 2,
-        "3": 3, "wed": 3, "wednesday": 3, "t4": 3,
-        "4": 4, "thu": 4, "thursday": 4, "t5": 4,
-        "5": 5, "fri": 5, "friday": 5, "t6": 5,
-        "6": 6, "sat": 6, "saturday": 6, "t7": 6,
-        "7": 7, "sun": 7, "sunday": 7, "cn": 7,
-    }
+    if raw in ("all","everyday","daily"):
+        return [1,2,3,4,5,6,7]
+    mapping = {        "1":1,"mon":1,"monday":1,"t2":1,        "2":2,"tue":2,"tuesday":2,"t3":2,        "3":3,"wed":3,"wednesday":3,"t4":3,        "4":4,"thu":4,"thursday":4,"t5":4,        "5":5,"fri":5,"friday":5,"t6":5,        "6":6,"sat":6,"saturday":6,"t7":6,        "7":7,"sun":7,"sunday":7,"cn":7,    }
     res = set()
     for tok in raw.split(","):
         tok = tok.strip()
@@ -942,38 +590,38 @@ def _parse_days_arg(days_str: str) -> list:
         else:
             raise ValueError(f"Invalid weekday token: '{tok}'")
     return sorted(res)
-def _parse_dates_arg(dates_str: str) -> list:
-    if not dates_str or dates_str.strip().lower() in ("none", "clear"):
+def _parse_dates_arg(dates_str:str) -> list:
+    if not dates_str or dates_str.strip().lower() in ("none","clear"):
         return []
     res = []
     for tok in dates_str.split(","):
         tok = tok.strip()
-        d = QDate.fromString(tok, Qt.ISODate)
+        d = QDate.fromString(tok,Qt.ISODate)
         if not d.isValid():
-            d = QDate.fromString(tok, "dd/MM/yyyy")
+            d = QDate.fromString(tok,"dd/MM/yyyy")
         if not d.isValid():
             raise ValueError(f"Invalid date '{tok}'. Use YYYY-MM-DD or dd/MM/yyyy.")
         iso = d.toString(Qt.ISODate)
         if iso not in res:
             res.append(iso)
     return sorted(res)
-def _parse_repeat_arg(rep_str: str):
-    if not rep_str or rep_str.strip().lower() in ("off", "none"):
+def _parse_repeat_arg(rep_str:str):
+    if not rep_str or rep_str.strip().lower() in ("off","none"):
         return False, 5, False, 3
     parts = rep_str.strip().lower().split(":")
     if len(parts) != 2:
         raise ValueError("Use MIN:COUNT (e.g. 5:3) or MIN:forever")
-    interval = max(1, min(180, int(parts[0])))
-    if parts[1] in ("forever", "inf", "∞"):
+    interval = max(1,min(180,int(parts[0])))
+    if parts[1] in ("forever","inf","∞"):
         return True, interval, True, 3
-    count = max(1, min(99, int(parts[1])))
+    count = max(1,min(99,int(parts[1])))
     return True, interval, False, count
-def _resolve_cli_voice_arg(voice_arg: str, cfg: dict) -> str:
+def _resolve_cli_voice_arg(voice_arg:str,cfg:dict) -> str:
     if not voice_arg:
         return "auto"
     v = voice_arg.strip()
     low = v.lower()
-    if low in ("auto", "system", "piper_vi"):
+    if low in ("auto","system","piper_vi"):
         return low
     if v.startswith("piper:") and os.path.isfile(v[6:]):
         return v
@@ -983,7 +631,7 @@ def _resolve_cli_voice_arg(voice_arg: str, cfg: dict) -> str:
         if entry["name"].lower() == low or os.path.basename(entry["path"]).lower() == low:
             return f"piper:{entry['path']}"
     raise ValueError(f"Voice '{voice_arg}' not found. Run `python alarm.py voices` to inspect.")
-def run_cli(argv: list):
+def run_cli(argv:list):
     """Execute CLI commands. Returns exit code int, or None to launch GUI."""
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -994,51 +642,51 @@ def run_cli(argv: list):
     first = argv[0].strip().lower()
     if first == "gui":
         return None
-    if first in ("help", "-h", "--help", "/?"):
+    if first in ("help","-h","--help","/?"):
         print(CLI_HELP_TEXT)
         return 0
-    parser = argparse.ArgumentParser(prog="alarm.py", add_help=False)
+    parser = argparse.ArgumentParser(prog="alarm.py",add_help=False)
     sub = parser.add_subparsers(dest="cmd")
     sub.add_parser("help")
     sub.add_parser("list")
     sub.add_parser("next")
     sub.add_parser("voices")
     p_add = sub.add_parser("add")
-    p_add.add_argument("--time", required=True)
-    p_add.add_argument("--name", default="")
-    p_add.add_argument("--days", default="")
-    p_add.add_argument("--dates", default="")
-    p_add.add_argument("--music", default="")
-    p_add.add_argument("--repeat", default="")
-    p_add.add_argument("--speak", action="store_true")
-    p_add.add_argument("--voice", default="auto")
+    p_add.add_argument("--time",required=True)
+    p_add.add_argument("--name",default="")
+    p_add.add_argument("--days",default="")
+    p_add.add_argument("--dates",default="")
+    p_add.add_argument("--music",default="")
+    p_add.add_argument("--repeat",default="")
+    p_add.add_argument("--speak",action="store_true")
+    p_add.add_argument("--voice",default="auto")
     p_edit = sub.add_parser("edit")
-    p_edit.add_argument("id", type=int)
+    p_edit.add_argument("id",type=int)
     p_edit.add_argument("--time")
     p_edit.add_argument("--name")
     p_edit.add_argument("--days")
     p_edit.add_argument("--dates")
     p_edit.add_argument("--music")
     p_edit.add_argument("--repeat")
-    p_edit.add_argument("--speak", dest="speak", action="store_true", default=None)
-    p_edit.add_argument("--no-speak", dest="speak", action="store_false")
+    p_edit.add_argument("--speak",dest="speak",action="store_true",default=None)
+    p_edit.add_argument("--no-speak",dest="speak",action="store_false")
     p_edit.add_argument("--voice")
-    p_edit.add_argument("--enable", dest="enabled", action="store_true", default=None)
-    p_edit.add_argument("--disable", dest="enabled", action="store_false")
-    for cname in ("enable", "disable", "delete"):
+    p_edit.add_argument("--enable",dest="enabled",action="store_true",default=None)
+    p_edit.add_argument("--disable",dest="enabled",action="store_false")
+    for cname in ("enable","disable","delete"):
         pc = sub.add_parser(cname)
-        pc.add_argument("id", type=int)
+        pc.add_argument("id",type=int)
     p_av = sub.add_parser("add-voice")
     p_av.add_argument("path")
-    p_av.add_argument("--name", default="")
+    p_av.add_argument("--name",default="")
     p_rv = sub.add_parser("remove-voice")
     p_rv.add_argument("target")
     p_sp = sub.add_parser("speak")
     p_sp.add_argument("text")
-    p_sp.add_argument("--voice", default="auto")
+    p_sp.add_argument("--voice",default="auto")
     p_set = sub.add_parser("settings")
-    p_set.add_argument("--lang", choices=["en", "vi"])
-    p_set.add_argument("--ontop", choices=["on", "off"])
+    p_set.add_argument("--lang",choices=["en","vi"])
+    p_set.add_argument("--ontop",choices=["on","off"])
     p_set.add_argument("--bg")
     try:
         args = parser.parse_args(argv)
@@ -1055,53 +703,26 @@ def run_cli(argv: list):
             if not alarms:
                 print("No alarms configured.")
                 return 0
-            for idx, item in enumerate(alarms, start=1):
-                state = "ON " if item.get("enabled", True) else "OFF"
+            for idx, item in enumerate(alarms,start=1):
+                state = "ON " if item.get("enabled",True) else "OFF"
                 days = item.get("weekdays", [])
-                day_txt = ",".join(str(d) for d in days) if days else "-"
+                day_txt = ",".join(str(d)for d in days) if days else "-"
                 dates_txt = ",".join(item.get("custom_dates", [])) or "-"
-                voice_txt = item.get("tts_mode", "auto") if item.get("speak_enabled") else "off"
-                tbl = (
-                    f"{len(item.get('table_rows', []))}x{len(item.get('table_headers', []))}"
-                    if item.get("table_enabled") else "no"
-                )
-                print(
-                    f"[{idx}] [{state}] {item.get('time', '??:??')} | {item.get('name', 'Alarm')} "
-                    f"| days={day_txt} | dates={dates_txt} | voice={voice_txt} | table={tbl}"
-                )
+                voice_txt = item.get("tts_mode","auto") if item.get("speak_enabled") else "off"
+                tbl = (                    f"{len(item.get('table_rows', []))}x{len(item.get('table_headers', []))}"                    if item.get("table_enabled")else"no"                )
+                print(                    f"[{idx}] [{state}] {item.get('time', '??:??')} | {item.get('name', 'Alarm')} "                    f"| days={day_txt} | dates={dates_txt} | voice={voice_txt} | table={tbl}"                )
             return 0
         if args.cmd == "add":
-            t = QTime.fromString(args.time.strip(), "HH:mm")
+            t = QTime.fromString(args.time.strip(),"HH:mm")
             if not t.isValid():
                 raise ValueError("Invalid --time format. Use HH:MM (24-hour, e.g. 07:30).")
             rep_on, rep_int, rep_for, rep_cnt = _parse_repeat_arg(args.repeat)
-            new_alarm = {
-                "time": t.toString("HH:mm"),
-                "name": args.name.strip() or tr(cfg["language"], "default_alarm_name"),
-                "music_path": args.music.strip(),
-                "enabled": True,
-                "weekdays": _parse_days_arg(args.days),
-                "custom_dates": _parse_dates_arg(args.dates),
-                "repeat_enabled": rep_on,
-                "repeat_interval": rep_int,
-                "repeat_forever": rep_for,
-                "repeat_count": rep_cnt,
-                "speak_enabled": bool(args.speak),
-                "tts_mode": _resolve_cli_voice_arg(args.voice, cfg),
-                "table_enabled": False,
-                "table_title": "",
-                "table_headers": [],
-                "table_row_headers": [],
-                "table_rows": [],
-                "table_primary_axis": "row",
-                "table_read_mode": "all",
-                "speak_table": True,
-            }
+            new_alarm = {                "time":t.toString("HH:mm"),                "name":args.name.strip()or tr(cfg["language"],"default_alarm_name"),                "music_path":args.music.strip(),                "enabled":True,                "weekdays":_parse_days_arg(args.days),                "custom_dates":_parse_dates_arg(args.dates),                "repeat_enabled":rep_on,                "repeat_interval":rep_int,                "repeat_forever":rep_for,                "repeat_count":rep_cnt,                "speak_enabled":bool(args.speak),                "tts_mode":_resolve_cli_voice_arg(args.voice,cfg),                "table_enabled":False,                "table_title":"",                "table_headers": [],                "table_row_headers": [],                "table_rows": [],                "table_primary_axis":"row",                "table_read_mode":"all",                "speak_table":True,            }
             alarms.append(new_alarm)
             save_config_data(cfg)
             print(f"Added alarm [{len(alarms)}]: {new_alarm['time']} - {new_alarm['name']}")
             return 0
-        if args.cmd in ("edit", "enable", "disable", "delete"):
+        if args.cmd in ("edit","enable","disable","delete"):
             idx = args.id - 1
             if idx < 0 or idx >= len(alarms):
                 raise ValueError(f"Alarm ID {args.id} out of range (1..{len(alarms)}).")
@@ -1122,18 +743,18 @@ def run_cli(argv: list):
                 print(f"Disabled alarm [{args.id}].")
                 return 0
             if args.time is not None:
-                t = QTime.fromString(args.time.strip(), "HH:mm")
+                t = QTime.fromString(args.time.strip(),"HH:mm")
                 if not t.isValid():
                     raise ValueError("Invalid --time format. Use HH:MM.")
                 item["time"] = t.toString("HH:mm")
             if args.name is not None:
-                item["name"] = args.name.strip() or item.get("name", "Alarm")
+                item["name"] = args.name.strip() or item.get("name","Alarm")
             if args.days is not None:
                 item["weekdays"] = _parse_days_arg(args.days)
             if args.dates is not None:
                 item["custom_dates"] = _parse_dates_arg(args.dates)
             if args.music is not None:
-                item["music_path"] = "" if args.music.lower() in ("none", "clear") else args.music
+                item["music_path"] = "" if args.music.lower() in ("none","clear") else args.music
             if args.repeat is not None:
                 ro, ri, rf, rc = _parse_repeat_arg(args.repeat)
                 item["repeat_enabled"] = ro
@@ -1143,7 +764,7 @@ def run_cli(argv: list):
             if args.speak is not None:
                 item["speak_enabled"] = args.speak
             if args.voice is not None:
-                item["tts_mode"] = _resolve_cli_voice_arg(args.voice, cfg)
+                item["tts_mode"] = _resolve_cli_voice_arg(args.voice,cfg)
             if args.enabled is not None:
                 item["enabled"] = args.enabled
             save_config_data(cfg)
@@ -1154,27 +775,24 @@ def run_cli(argv: list):
             best_dt = None
             best_item = None
             for item in alarms:
-                nxt = compute_next_trigger_dt(item, now)
-                if nxt is not None and (best_dt is None or nxt < best_dt):
+                nxt = compute_next_trigger_dt(item,now)
+                if nxt is not None and (best_dt is None or nxt<best_dt):
                     best_dt = nxt
                     best_item = item
             if best_dt is None:
                 print("No active alarms.")
                 return 0
-            secs = max(0, now.secsTo(best_dt))
-            h, rem = divmod(secs, 3600)
-            m, s = divmod(rem, 60)
-            print(
-                f"Next alarm: {best_dt.toString('yyyy-MM-dd HH:mm')} "
-                f"({best_item.get('name', 'Alarm')}) in {h}h {m}m {s}s"
-            )
+            secs = max(0,now.secsTo(best_dt))
+            h, rem = divmod(secs,3600)
+            m, s = divmod(rem,60)
+            print(                f"Next alarm: {best_dt.toString('yyyy-MM-dd HH:mm')} "                f"({best_item.get('name', 'Alarm')}) in {h}h {m}m {s}s"            )
             return 0
         if args.cmd == "voices":
             print(f"Piper TTS package available: {HAS_PIPER}")
             print("Registered / Discovered ONNX voices:")
             if not cfg["piper_voices"]:
                 print("  (none)")
-            for idx, v in enumerate(cfg["piper_voices"], start=1):
+            for idx, v in enumerate(cfg["piper_voices"],start=1):
                 exists = "OK" if os.path.isfile(v["path"]) else "MISSING"
                 print(f"  [{idx}] {v['name']} -> {v['path']} ({exists})")
             print(f"System TTS (QtTextToSpeech) available: {HAS_TTS}")
@@ -1184,9 +802,7 @@ def run_cli(argv: list):
             if not os.path.isfile(path):
                 raise ValueError(f"ONNX file not found: {path}")
             name = args.name.strip() or Path(path).stem
-            cfg["piper_voices"] = normalize_voice_entries(
-                cfg["piper_voices"] + [{"name": name, "path": path}]
-            )
+            cfg["piper_voices"] = normalize_voice_entries(                cfg["piper_voices"]+ [{"name":name,"path":path}]            )
             if not cfg["piper_model_path"]:
                 cfg["piper_model_path"] = path
             save_config_data(cfg)
@@ -1217,10 +833,10 @@ def run_cli(argv: list):
                 cfg["language"] = args.lang
                 changed = True
             if args.ontop is not None:
-                cfg["alarm_on_top"] = (args.ontop == "on")
+                cfg["alarm_on_top"] = (args.ontop=="on")
                 changed = True
             if args.bg is not None:
-                if args.bg.lower() in ("reset", "none", "clear"):
+                if args.bg.lower() in ("reset","none","clear"):
                     cfg["background_image"] = ""
                 else:
                     if not os.path.isfile(args.bg):
@@ -1229,32 +845,28 @@ def run_cli(argv: list):
                 changed = True
             if changed:
                 save_config_data(cfg)
-            print(
-                f"Settings: language={cfg['language']}, "
-                f"alarm_on_top={cfg['alarm_on_top']}, "
-                f"background_image={cfg['background_image'] or '(default)'}"
-            )
+            print(                f"Settings: language={cfg['language']}, "                f"alarm_on_top={cfg['alarm_on_top']}, "                f"background_image={cfg['background_image'] or '(default)'}"            )
             return 0
         if args.cmd == "speak":
-            tts_mode = _resolve_cli_voice_arg(args.voice, cfg)
+            tts_mode = _resolve_cli_voice_arg(args.voice,cfg)
             app = QApplication.instance() or QApplication(["alarm.py"])
             engine = AlarmTTSEngine()
-            engine.configure(cfg["piper_voices"], cfg["piper_model_path"])
-            model_path = engine.resolve_piper_model(tts_mode, cfg["language"])
-            status = {"code": 0}
+            engine.configure(cfg["piper_voices"],cfg["piper_model_path"])
+            model_path = engine.resolve_piper_model(tts_mode,cfg["language"])
+            status = {"code":0}
             def _done(_):
-                QTimer.singleShot(100, app.quit)
-            def _fail(err, _):
+                QTimer.singleShot(100,app.quit)
+            def _fail(err,_):
                 print(f"TTS error: {err}")
                 status["code"] = 1
                 app.quit()
             engine.speaking_finished.connect(_done)
             engine.synth_failed.connect(_fail)
-            QTimer.singleShot(30000, app.quit)
+            QTimer.singleShot(30000,app.quit)
             if model_path:
-                engine.speak_piper_text(args.text, model_path, is_preview=True)
+                engine.speak_piper_text(args.text,model_path,is_preview=True)
             else:
-                engine.speak_system_text(args.text, cfg["language"], is_preview=True)
+                engine.speak_system_text(args.text,cfg["language"],is_preview=True)
             app.exec()
             engine.shutdown()
             return status["code"]
@@ -1695,17 +1307,17 @@ def get_app_icon() -> QIcon:
         icon = QIcon(ICON_FILE)
         if not icon.isNull():
             return icon
-    pix = QPixmap(64, 64)
+    pix = QPixmap(64,64)
     pix.fill(Qt.transparent)
     p = QPainter(pix)
     p.setRenderHint(QPainter.Antialiasing)
     p.setPen(Qt.NoPen)
     p.setBrush(QColor(ACCENT))
-    p.drawEllipse(4, 4, 56, 56)
-    p.setPen(QPen(QColor("white"), 4, Qt.SolidLine, Qt.RoundCap))
-    p.drawEllipse(12, 12, 40, 40)
-    p.drawLine(32, 32, 32, 20)
-    p.drawLine(32, 32, 42, 36)
+    p.drawEllipse(4,4,56,56)
+    p.setPen(QPen(QColor("white"),4,Qt.SolidLine,Qt.RoundCap))
+    p.drawEllipse(12,12,40,40)
+    p.drawLine(32,32,32,20)
+    p.drawLine(32,32,42,36)
     p.end()
     return QIcon(pix)
 def get_settings_icon() -> QIcon:
@@ -1713,42 +1325,42 @@ def get_settings_icon() -> QIcon:
         icon = QIcon(SETTING_ICON_FILE)
         if not icon.isNull():
             return icon
-    pix = QPixmap(64, 64)
+    pix = QPixmap(64,64)
     pix.fill(Qt.transparent)
     p = QPainter(pix)
     p.setRenderHint(QPainter.Antialiasing)
-    p.translate(32, 32)
+    p.translate(32,32)
     p.setPen(Qt.NoPen)
     p.setBrush(QColor("#dce0ff"))
     for i in range(8):
         p.save()
-        p.rotate(i * 45)
-        p.drawRoundedRect(-4, -26, 8, 10, 3, 3)
+        p.rotate(i*45)
+        p.drawRoundedRect(-4,-26,8,10,3,3)
         p.restore()
-    p.drawEllipse(-18, -18, 36, 36)
+    p.drawEllipse(-18,-18,36,36)
     p.setCompositionMode(QPainter.CompositionMode_Clear)
-    p.drawEllipse(-8, -8, 16, 16)
+    p.drawEllipse(-8,-8,16,16)
     p.end()
     return QIcon(pix)
 class ToggleSwitch(QCheckBox):
     def __init__(self):
         super().__init__()
-        self.setFixedSize(46, 26)
+        self.setFixedSize(46,26)
         self.setCursor(Qt.PointingHandCursor)
-    def hitButton(self, pos):
+    def hitButton(self,pos):
         return self.rect().contains(pos)
-    def paintEvent(self, event):
+    def paintEvent(self,event):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         p.setPen(Qt.NoPen)
-        p.setBrush(QColor(ACCENT) if self.isChecked() else QColor("#343958"))
-        p.drawRoundedRect(self.rect(), 13, 13)
+        p.setBrush(QColor(ACCENT)if self.isChecked()else QColor("#343958"))
+        p.drawRoundedRect(self.rect(),13,13)
         p.setBrush(QColor("white"))
-        p.drawEllipse(23 if self.isChecked() else 3, 3, 20, 20)
+        p.drawEllipse(23 if self.isChecked()else 3,3,20,20)
 class AlarmRingDialog(QDialog):
     snoozed = Signal(object)
     stopped = Signal(object)
-    def __init__(self, row, bg_pixmap=None, lang="en", on_top=True, parent=None):
+    def __init__(self,row,bg_pixmap=None,lang="en",on_top=True,parent=None):
         super().__init__(parent)
         self.row = row
         self.lang = lang
@@ -1762,85 +1374,65 @@ class AlarmRingDialog(QDialog):
         if on_top:
             flags |= Qt.WindowStaysOnTopHint
         self.setWindowFlags(flags)
-        self.setAttribute(Qt.WA_DeleteOnClose, True)
+        self.setAttribute(Qt.WA_DeleteOnClose,True)
         if has_table:
-            self.setFixedSize(640, 530)
+            self.setFixedSize(640,530)
         else:
-            self.setFixedSize(440, 290)
+            self.setFixedSize(440,290)
         card_layout = QVBoxLayout(self)
-        card_layout.setContentsMargins(28, 22, 28, 22)
+        card_layout.setContentsMargins(28,22,28,22)
         card_layout.setSpacing(10)
         self.badge = QLabel()
         self.badge.setAlignment(Qt.AlignCenter)
-        self.badge.setStyleSheet(
-            "color: #00d4ff; font-size: 12px; font-weight: bold; letter-spacing: 1px;"
-        )
+        self.badge.setStyleSheet(            "color: #00d4ff; font-size: 12px; font-weight: bold; letter-spacing: 1px;"        )
         self.time_lbl = QLabel(QTime.currentTime().toString("HH:mm"))
         self.time_lbl.setAlignment(Qt.AlignCenter)
         self.time_lbl.setStyleSheet("font-size: 46px; font-weight: bold; color: white;")
-        self.name_lbl = QLabel(row.name or tr(self.lang, "default_alarm_name"))
+        self.name_lbl = QLabel(row.name or tr(self.lang,"default_alarm_name"))
         self.name_lbl.setAlignment(Qt.AlignCenter)
         self.name_lbl.setWordWrap(True)
         self.name_lbl.setStyleSheet("font-size: 16px; color: #e8ebff;")
         self.table_title_lbl = None
         self.table_view = None
         if has_table:
-            t_title = (getattr(row, "table_title", "") or "").strip()
+            t_title = (getattr(row,"table_title","")or"").strip()
             if t_title:
                 self.table_title_lbl = QLabel(t_title)
                 self.table_title_lbl.setAlignment(Qt.AlignCenter)
-                self.table_title_lbl.setStyleSheet(
-                    "font-size: 14px; font-weight: bold; color: #c9ceff;"
-                )
+                self.table_title_lbl.setStyleSheet(                    "font-size: 14px; font-weight: bold; color: #c9ceff;"                )
             self.table_view = QTableWidget()
             self.table_view.setEditTriggers(QAbstractItemView.NoEditTriggers)
             self.table_view.setSelectionMode(QAbstractItemView.NoSelection)
             self.table_view.setAlternatingRowColors(True)
             self.table_view.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
             headers = row.table_headers
-            r_headers = getattr(row, "table_row_headers", []) or []
-            indexed_rows = [
-                (idx, r) for idx, r in enumerate(row.table_rows)
-                if any((c or "").strip() for c in r)
-            ]
-            cols = max(len(headers), max((len(r) for _, r in indexed_rows), default=0))
+            r_headers = getattr(row,"table_row_headers", []) or []
+            indexed_rows = [                (idx,r)for idx,r in enumerate(row.table_rows)                if any((c or"").strip()for c in r)            ]
+            cols = max(len(headers),max((len(r)for _,r in indexed_rows),default=0))
             self.table_view.setColumnCount(cols)
             self.table_view.setRowCount(len(indexed_rows))
-            padded_headers = [
-                headers[i] if i < len(headers) else tr(self.lang, "table_col_default", i=i + 1)
-                for i in range(cols)
-            ]
+            padded_headers = [                headers[i]if i<len(headers)else tr(self.lang,"table_col_default",i=i+1)                for i in range(cols)            ]
             self.table_view.setHorizontalHeaderLabels(padded_headers)
-            show_row_hdrs = any(
-                orig_idx < len(r_headers) and not _is_generic_header(r_headers[orig_idx])
-                for orig_idx, _ in indexed_rows
-            )
+            show_row_hdrs = any(                orig_idx<len(r_headers)and not _is_generic_header(r_headers[orig_idx])                for orig_idx,_ in indexed_rows            )
             self.table_view.verticalHeader().setVisible(show_row_hdrs)
             if show_row_hdrs:
-                v_labels = [
-                    r_headers[orig_idx]
-                    if (orig_idx < len(r_headers) and r_headers[orig_idx].strip())
-                    else str(orig_idx + 1)
-                    for orig_idx, _ in indexed_rows
-                ]
+                v_labels = [                    r_headers[orig_idx]                    if (orig_idx<len(r_headers)and r_headers[orig_idx].strip())                    else str(orig_idx+1)                    for orig_idx,_ in indexed_rows                ]
                 self.table_view.setVerticalHeaderLabels(v_labels)
-            read_mode = getattr(row, "table_read_mode", "all")
+            read_mode = getattr(row,"table_read_mode","all")
             hl_cols, hl_rows = set(), set()
-            if read_mode in ("day_col", "day_row"):
-                mc, mr = get_table_day_matches(
-                    headers, r_headers, row.table_rows, read_mode, QDate.currentDate()
-                )
+            if read_mode in ("day_col","day_row"):
+                mc, mr = get_table_day_matches(                    headers,r_headers,row.table_rows,read_mode,QDate.currentDate()                )
                 if read_mode == "day_col":
                     hl_cols = set(mc)
                 else:
                     hl_rows = set(mr)
-            for r_pos, (orig_idx, r_vals) in enumerate(indexed_rows):
+            for r_pos, (orig_idx,r_vals) in enumerate(indexed_rows):
                 for c_idx in range(cols):
                     val = r_vals[c_idx] if c_idx < len(r_vals) else ""
                     item = QTableWidgetItem(val)
                     if c_idx in hl_cols or orig_idx in hl_rows:
-                        item.setBackground(QColor(124, 92, 255, 75))
-                    self.table_view.setItem(r_pos, c_idx, item)
+                        item.setBackground(QColor(124,92,255,75))
+                    self.table_view.setItem(r_pos,c_idx,item)
             self.table_view.setMinimumHeight(180)
         self.status_lbl = QLabel()
         self.status_lbl.setAlignment(Qt.AlignCenter)
@@ -1858,15 +1450,15 @@ class AlarmRingDialog(QDialog):
         self.stop_btn.setCursor(Qt.PointingHandCursor)
         self.stop_btn.clicked.connect(self.on_stop)
         if can_snooze:
-            btn_row.addWidget(self.snooze_btn, 1)
-        btn_row.addWidget(self.stop_btn, 1)
+            btn_row.addWidget(self.snooze_btn,1)
+        btn_row.addWidget(self.stop_btn,1)
         card_layout.addWidget(self.badge)
         card_layout.addWidget(self.time_lbl)
         card_layout.addWidget(self.name_lbl)
         if self.table_title_lbl is not None:
             card_layout.addWidget(self.table_title_lbl)
         if self.table_view is not None:
-            card_layout.addWidget(self.table_view, 1)
+            card_layout.addWidget(self.table_view,1)
         else:
             card_layout.addStretch()
         card_layout.addWidget(self.status_lbl)
@@ -1877,69 +1469,55 @@ class AlarmRingDialog(QDialog):
             self.countdown_timer.start(1000)
         self.retranslate_ui(self.lang)
         self._center_on_screen()
-    def set_always_on_top(self, on_top: bool):
+    def set_always_on_top(self,on_top:bool):
         was_visible = self.isVisible()
-        self.setWindowFlag(Qt.WindowStaysOnTopHint, on_top)
+        self.setWindowFlag(Qt.WindowStaysOnTopHint,on_top)
         if was_visible:
             self.show()
-    def set_background_pixmap(self, pixmap: QPixmap):
+    def set_background_pixmap(self,pixmap:QPixmap):
         self.bg_pixmap = pixmap if pixmap is not None else QPixmap()
         self.update()
-    def retranslate_ui(self, lang: str):
+    def retranslate_ui(self,lang:str):
         self.lang = lang
-        self.badge.setText(tr(lang, "ring_badge"))
-        self.snooze_btn.setText(tr(lang, "snooze_btn", m=self.row.repeat_interval))
-        self.stop_btn.setText(tr(lang, "stop_btn"))
+        self.badge.setText(tr(lang,"ring_badge"))
+        self.snooze_btn.setText(tr(lang,"snooze_btn",m=self.row.repeat_interval))
+        self.stop_btn.setText(tr(lang,"stop_btn"))
         self._update_status_text()
-    def paintEvent(self, event):
+    def paintEvent(self,event):
         p = QPainter(self)
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         rect = self.rect()
         if not self.bg_pixmap.isNull():
-            scaled = self.bg_pixmap.scaled(
-                rect.size(),
-                Qt.KeepAspectRatioByExpanding,
-                Qt.SmoothTransformation
-            )
-            sx = (scaled.width() - rect.width()) // 2
-            sy = (scaled.height() - rect.height()) // 2
-            p.drawPixmap(0, 0, scaled, sx, sy, rect.width(), rect.height())
-            p.fillRect(rect, QColor(10, 12, 30, 150))
+            scaled = self.bg_pixmap.scaled(                rect.size(),                Qt.KeepAspectRatioByExpanding,                Qt.SmoothTransformation            )
+            sx = (scaled.width()-rect.width()) // 2
+            sy = (scaled.height()-rect.height()) // 2
+            p.drawPixmap(0,0,scaled,sx,sy,rect.width(),rect.height())
+            p.fillRect(rect,QColor(10,12,30,150))
         else:
-            grad = QLinearGradient(0, 0, rect.width(), rect.height())
-            grad.setColorAt(0.0, QColor("#141838"))
-            grad.setColorAt(1.0, QColor("#251952"))
-            p.fillRect(rect, grad)
-        p.setPen(QPen(QColor(ACCENT), 2))
+            grad = QLinearGradient(0,0,rect.width(),rect.height())
+            grad.setColorAt(0.0,QColor("#141838"))
+            grad.setColorAt(1.0,QColor("#251952"))
+            p.fillRect(rect,grad)
+        p.setPen(QPen(QColor(ACCENT),2))
         p.setBrush(Qt.NoBrush)
-        p.drawRect(rect.adjusted(1, 1, -1, -1))
+        p.drawRect(rect.adjusted(1,1,-1,-1))
     def _center_on_screen(self):
         screen = QApplication.primaryScreen()
         if screen:
             geo = screen.availableGeometry()
             x = geo.center().x() - self.width() // 2
             y = geo.center().y() - self.height() // 2
-            self.move(x, y)
+            self.move(x,y)
     def _update_status_text(self):
         row = self.row
         if row.repeat_enabled:
             total_txt = "∞" if row.repeat_forever else str(row.repeat_count)
             if row.can_repeat_more():
-                self.status_lbl.setText(
-                    tr(
-                        self.lang,
-                        "ring_auto_snooze",
-                        cur=row.current_ring,
-                        total=total_txt,
-                        s=self.auto_snooze_secs,
-                    )
-                )
+                self.status_lbl.setText(                    tr(                        self.lang,                        "ring_auto_snooze",                        cur=row.current_ring,                        total=total_txt,                        s=self.auto_snooze_secs,                    )                )
             else:
-                self.status_lbl.setText(
-                    tr(self.lang, "ring_final", cur=row.current_ring, total=total_txt)
-                )
+                self.status_lbl.setText(                    tr(self.lang,"ring_final",cur=row.current_ring,total=total_txt)                )
         else:
-            self.status_lbl.setText(tr(self.lang, "ring_scheduled"))
+            self.status_lbl.setText(tr(self.lang,"ring_scheduled"))
     def _tick_countdown(self):
         self.auto_snooze_secs -= 1
         if self.auto_snooze_secs <= 0:
@@ -1965,48 +1543,48 @@ class AlarmRingDialog(QDialog):
         self.countdown_timer.stop()
         self.stopped.emit(self.row)
         self.close()
-    def closeEvent(self, event):
+    def closeEvent(self,event):
         self.countdown_timer.stop()
         if not self._handled:
             self._handled = True
             self.stopped.emit(self.row)
         super().closeEvent(event)
-    def keyPressEvent(self, event):
+    def keyPressEvent(self,event):
         if event.key() == Qt.Key_Escape:
             self.on_stop()
             return
         super().keyPressEvent(event)
-    def mousePressEvent(self, event):
+    def mousePressEvent(self,event):
         if event.button() == Qt.LeftButton:
             self._drag_pos = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
             event.accept()
-    def mouseMoveEvent(self, event):
+    def mouseMoveEvent(self,event):
         if self._drag_pos is not None and event.buttons() & Qt.LeftButton:
-            self.move(event.globalPosition().toPoint() - self._drag_pos)
+            self.move(event.globalPosition().toPoint()-self._drag_pos)
             event.accept()
-    def mouseReleaseEvent(self, event):
+    def mouseReleaseEvent(self,event):
         self._drag_pos = None
 class SettingsDialog(QDialog):
     language_changed = Signal(str)
     on_top_changed = Signal(bool)
     background_choose_requested = Signal()
     background_reset_requested = Signal()
-    add_onnx_requested = Signal(str, str)
+    add_onnx_requested = Signal(str,str)
     remove_onnx_requested = Signal(str)
     download_vi_requested = Signal()
     test_voice_requested = Signal(str)
-    def __init__(self, parent=None, lang="en"):
+    def __init__(self,parent=None,lang="en"):
         super().__init__(parent)
         self.lang = lang
         self._voices = []
         self._bg_path = ""
         self.setObjectName("dialog_bg")
-        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setAttribute(Qt.WA_StyledBackground,True)
         self.setWindowIcon(get_settings_icon())
-        self.setMinimumSize(460, 560)
-        self.resize(480, 580)
+        self.setMinimumSize(460,560)
+        self.resize(480,580)
         root = QVBoxLayout(self)
-        root.setContentsMargins(20, 18, 20, 18)
+        root.setContentsMargins(20,18,20,18)
         root.setSpacing(12)
         self.title_lbl = QLabel()
         self.title_lbl.setStyleSheet("font-size: 20px; font-weight: bold;")
@@ -2017,11 +1595,11 @@ class SettingsDialog(QDialog):
         lang_row = QHBoxLayout()
         self.lang_lbl = QLabel()
         self.lang_combo = QComboBox()
-        self.lang_combo.addItem("English", "en")
-        self.lang_combo.addItem("Tiếng Việt", "vi")
+        self.lang_combo.addItem("English","en")
+        self.lang_combo.addItem("Tiếng Việt","vi")
         self.lang_combo.currentIndexChanged.connect(self._on_lang_combo_changed)
         lang_row.addWidget(self.lang_lbl)
-        lang_row.addWidget(self.lang_combo, 1)
+        lang_row.addWidget(self.lang_combo,1)
         self.ontop_chk = QCheckBox()
         self.ontop_chk.toggled.connect(self.on_top_changed.emit)
         gen_lay.addLayout(lang_row)
@@ -2043,7 +1621,7 @@ class SettingsDialog(QDialog):
         self.bg_reset_btn.setObjectName("small_btn")
         self.bg_reset_btn.setCursor(Qt.PointingHandCursor)
         self.bg_reset_btn.clicked.connect(self.background_reset_requested.emit)
-        bg_btn_row.addWidget(self.bg_choose_btn, 1)
+        bg_btn_row.addWidget(self.bg_choose_btn,1)
         bg_btn_row.addWidget(self.bg_reset_btn)
         bg_lay.addWidget(self.bg_path_lbl)
         bg_lay.addLayout(bg_btn_row)
@@ -2059,12 +1637,7 @@ class SettingsDialog(QDialog):
         self.download_vi_btn = QPushButton()
         self.remove_voice_btn = QPushButton()
         self.test_voice_btn = QPushButton()
-        for b in (
-            self.add_onnx_btn,
-            self.download_vi_btn,
-            self.remove_voice_btn,
-            self.test_voice_btn,
-        ):
+        for b in (            self.add_onnx_btn,            self.download_vi_btn,            self.remove_voice_btn,            self.test_voice_btn,        ):
             b.setObjectName("small_btn")
             b.setCursor(Qt.PointingHandCursor)
             v_btn_row.addWidget(b)
@@ -2072,22 +1645,22 @@ class SettingsDialog(QDialog):
         self.download_vi_btn.clicked.connect(self.download_vi_requested.emit)
         self.remove_voice_btn.clicked.connect(self._on_remove_clicked)
         self.test_voice_btn.clicked.connect(self._on_test_clicked)
-        v_lay.addWidget(self.voices_list, 1)
+        v_lay.addWidget(self.voices_list,1)
         v_lay.addLayout(v_btn_row)
-        root.addWidget(self.voices_group, 1)
+        root.addWidget(self.voices_group,1)
         self.close_btn = QPushButton()
         self.close_btn.setObjectName("add_button")
         self.close_btn.setCursor(Qt.PointingHandCursor)
         self.close_btn.clicked.connect(self.accept)
         root.addWidget(self.close_btn)
         self.retranslate_ui(self.lang)
-    def sync_state(self, lang: str, on_top: bool, bg_path: str, voices: list, downloading: bool = False):
+    def sync_state(self,lang:str,on_top:bool,bg_path:str,voices:list,downloading:bool=False):
         self.lang = lang
         self._bg_path = bg_path or ""
         self._voices = list(voices or [])
         self.lang_combo.blockSignals(True)
         idx = self.lang_combo.findData(lang)
-        self.lang_combo.setCurrentIndex(idx if idx >= 0 else 0)
+        self.lang_combo.setCurrentIndex(idx if idx>=0 else 0)
         self.lang_combo.blockSignals(False)
         self.ontop_chk.blockSignals(True)
         self.ontop_chk.setChecked(bool(on_top))
@@ -2095,74 +1668,58 @@ class SettingsDialog(QDialog):
         self.set_downloading(downloading)
         self.retranslate_ui(lang)
         self._rebuild_voices_list()
-    def set_downloading(self, downloading: bool):
+    def set_downloading(self,downloading:bool):
         self.download_vi_btn.setEnabled(not downloading)
         if downloading:
-            self.download_vi_btn.setText(tr(self.lang, "piper_downloading"))
+            self.download_vi_btn.setText(tr(self.lang,"piper_downloading"))
         else:
-            self.download_vi_btn.setText(tr(self.lang, "settings_download_vi"))
-    def retranslate_ui(self, lang: str):
+            self.download_vi_btn.setText(tr(self.lang,"settings_download_vi"))
+    def retranslate_ui(self,lang:str):
         self.lang = lang
-        self.setWindowTitle(tr(lang, "settings_title"))
-        self.title_lbl.setText(tr(lang, "settings_title"))
-        self.general_group.setTitle(tr(lang, "settings_general"))
-        self.lang_lbl.setText(tr(lang, "settings_lang_lbl"))
-        self.ontop_chk.setText(tr(lang, "settings_ontop_chk"))
-        self.bg_group.setTitle(tr(lang, "settings_bg_group"))
-        self.bg_path_lbl.setText(
-            os.path.basename(self._bg_path)
-            if self._bg_path else tr(lang, "settings_bg_default")
-        )
-        self.bg_choose_btn.setText(tr(lang, "settings_change_bg"))
-        self.bg_reset_btn.setText(tr(lang, "settings_reset_bg"))
-        self.voices_group.setTitle(tr(lang, "settings_voices_group"))
-        self.add_onnx_btn.setText(tr(lang, "settings_add_onnx"))
+        self.setWindowTitle(tr(lang,"settings_title"))
+        self.title_lbl.setText(tr(lang,"settings_title"))
+        self.general_group.setTitle(tr(lang,"settings_general"))
+        self.lang_lbl.setText(tr(lang,"settings_lang_lbl"))
+        self.ontop_chk.setText(tr(lang,"settings_ontop_chk"))
+        self.bg_group.setTitle(tr(lang,"settings_bg_group"))
+        self.bg_path_lbl.setText(            os.path.basename(self._bg_path)            if self._bg_path else tr(lang,"settings_bg_default")        )
+        self.bg_choose_btn.setText(tr(lang,"settings_change_bg"))
+        self.bg_reset_btn.setText(tr(lang,"settings_reset_bg"))
+        self.voices_group.setTitle(tr(lang,"settings_voices_group"))
+        self.add_onnx_btn.setText(tr(lang,"settings_add_onnx"))
         if self.download_vi_btn.isEnabled():
-            self.download_vi_btn.setText(tr(lang, "settings_download_vi"))
-        self.remove_voice_btn.setText(tr(lang, "settings_remove_voice"))
-        self.test_voice_btn.setText(tr(lang, "settings_test_voice"))
-        self.close_btn.setText(tr(lang, "settings_close"))
+            self.download_vi_btn.setText(tr(lang,"settings_download_vi"))
+        self.remove_voice_btn.setText(tr(lang,"settings_remove_voice"))
+        self.test_voice_btn.setText(tr(lang,"settings_test_voice"))
+        self.close_btn.setText(tr(lang,"settings_close"))
         self._rebuild_voices_list()
     def _rebuild_voices_list(self):
         self.voices_list.clear()
         for v in self._voices:
-            path = v.get("path", "")
-            name = v.get("name", Path(path).stem)
+            path = v.get("path","")
+            name = v.get("name",Path(path).stem)
             exists = os.path.isfile(path)
             suffix = "" if exists else f" {tr(self.lang, 'voice_missing_tag')}"
             item = QListWidgetItem(f"🎙 {name}  —  {os.path.basename(path)}{suffix}")
-            item.setData(Qt.UserRole, path)
+            item.setData(Qt.UserRole,path)
             item.setToolTip(path)
             self.voices_list.addItem(item)
-    def _on_lang_combo_changed(self, _):
+    def _on_lang_combo_changed(self,_):
         val = self.lang_combo.currentData()
         if val and val != self.lang:
             self.language_changed.emit(val)
     def _on_add_onnx_clicked(self):
-        path, _ = QFileDialog.getOpenFileName(
-            self,
-            tr(self.lang, "choose_piper_title"),
-            PIPER_VOICES_DIR if os.path.isdir(PIPER_VOICES_DIR) else BASE_DIR,
-            tr(self.lang, "onnx_filter"),
-        )
+        path, _ = QFileDialog.getOpenFileName(            self,            tr(self.lang,"choose_piper_title"),            PIPER_VOICES_DIR if os.path.isdir(PIPER_VOICES_DIR)else BASE_DIR,            tr(self.lang,"onnx_filter"),        )
         if not path:
             return
         default_name = Path(path).stem
-        name, ok = QInputDialog.getText(
-            self,
-            tr(self.lang, "voice_name_title"),
-            tr(self.lang, "voice_name_prompt"),
-            QLineEdit.Normal,
-            default_name,
-        )
+        name, ok = QInputDialog.getText(            self,            tr(self.lang,"voice_name_title"),            tr(self.lang,"voice_name_prompt"),            QLineEdit.Normal,            default_name,        )
         if ok:
-            self.add_onnx_requested.emit(path, name.strip() or default_name)
+            self.add_onnx_requested.emit(path,name.strip()or default_name)
     def _on_remove_clicked(self):
         item = self.voices_list.currentItem()
         if not item:
-            QMessageBox.information(
-                self, tr(self.lang, "piper_title"), tr(self.lang, "voice_select_first")
-            )
+            QMessageBox.information(                self,tr(self.lang,"piper_title"),tr(self.lang,"voice_select_first")            )
             return
         self.remove_onnx_requested.emit(item.data(Qt.UserRole))
     def _on_test_clicked(self):
@@ -2170,29 +1727,29 @@ class SettingsDialog(QDialog):
         path = item.data(Qt.UserRole) if item else ""
         self.test_voice_requested.emit(path)
 class AlarmDialogBase(QDialog):
-    def __init__(self, parent=None, title_key="new_alarm_title", button_key="create_alarm_btn", lang="en"):
+    def __init__(self,parent=None,title_key="new_alarm_title",button_key="create_alarm_btn",lang="en"):
         super().__init__(parent)
         self.lang = lang
         self.title_key = title_key
         self.button_key = button_key
         self.setObjectName("dialog_bg")
-        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setAttribute(Qt.WA_StyledBackground,True)
         self.setWindowIcon(get_app_icon())
-        self.setMinimumSize(440, 640)
-        self.resize(460, 680)
+        self.setMinimumSize(440,640)
+        self.resize(460,680)
         self.music_path = ""
         self.custom_dates = []
         self.day_buttons = {}
         self._available_voices = []
         root = QVBoxLayout(self)
-        root.setContentsMargins(20, 18, 20, 18)
+        root.setContentsMargins(20,18,20,18)
         root.setSpacing(12)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         body = QWidget()
         layout = QVBoxLayout(body)
-        layout.setContentsMargins(2, 2, 6, 2)
+        layout.setContentsMargins(2,2,6,2)
         layout.setSpacing(11)
         self.header_lbl = QLabel()
         self.header_lbl.setStyleSheet("font-size: 20px; font-weight: bold;")
@@ -2236,12 +1793,12 @@ class AlarmDialogBase(QDialog):
         self.add_date_btn.setCursor(Qt.PointingHandCursor)
         self.add_date_btn.setEnabled(False)
         self.add_date_btn.clicked.connect(self.add_custom_date)
-        date_row.addWidget(self.date_edit, 1)
+        date_row.addWidget(self.date_edit,1)
         date_row.addWidget(self.add_date_btn)
         layout.addLayout(date_row)
         self.chips_container = QWidget()
         self.chips_layout = QHBoxLayout(self.chips_container)
-        self.chips_layout.setContentsMargins(0, 0, 0, 0)
+        self.chips_layout.setContentsMargins(0,0,0,0)
         self.chips_layout.setSpacing(6)
         self.chips_layout.addStretch()
         self.chips_scroll = QScrollArea()
@@ -2259,21 +1816,21 @@ class AlarmDialogBase(QDialog):
         self.every_lbl = QLabel()
         self.max_lbl = QLabel()
         self.interval_spin = QSpinBox()
-        self.interval_spin.setRange(1, 180)
+        self.interval_spin.setRange(1,180)
         self.interval_spin.setValue(5)
         self.interval_spin.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
         self.interval_spin.setAlignment(Qt.AlignCenter)
         self.count_spin = QSpinBox()
-        self.count_spin.setRange(1, 99)
+        self.count_spin.setRange(1,99)
         self.count_spin.setValue(3)
         self.count_spin.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
         self.count_spin.setAlignment(Qt.AlignCenter)
         self.forever_chk = QCheckBox()
         self.forever_chk.toggled.connect(self._on_forever_toggled)
         rep_row.addWidget(self.every_lbl)
-        rep_row.addWidget(self.interval_spin, 1)
+        rep_row.addWidget(self.interval_spin,1)
         rep_row.addWidget(self.max_lbl)
-        rep_row.addWidget(self.count_spin, 1)
+        rep_row.addWidget(self.count_spin,1)
         rep_row.addWidget(self.forever_chk)
         layout.addLayout(rep_row)
         self._on_repeat_toggled(False)
@@ -2288,7 +1845,7 @@ class AlarmDialogBase(QDialog):
         self.clear_music_btn.setFixedWidth(36)
         self.clear_music_btn.setCursor(Qt.PointingHandCursor)
         self.clear_music_btn.clicked.connect(self.clear_music)
-        music_row.addWidget(self.browse_btn, 1)
+        music_row.addWidget(self.browse_btn,1)
         music_row.addWidget(self.clear_music_btn)
         layout.addLayout(music_row)
         self.file_label = QLabel()
@@ -2299,7 +1856,7 @@ class AlarmDialogBase(QDialog):
         layout.addWidget(self.speak_chk)
         self.tts_opts_widget = QWidget()
         tts_opts_row = QHBoxLayout(self.tts_opts_widget)
-        tts_opts_row.setContentsMargins(16, 0, 0, 0)
+        tts_opts_row.setContentsMargins(16,0,0,0)
         tts_opts_row.setSpacing(8)
         self.tts_voice_lbl = QLabel()
         self.tts_voice_lbl.setStyleSheet("font-size: 12px; color: #a7add6;")
@@ -2309,18 +1866,16 @@ class AlarmDialogBase(QDialog):
         self.tts_test_btn.setCursor(Qt.PointingHandCursor)
         self.tts_test_btn.clicked.connect(self._on_test_speech)
         tts_opts_row.addWidget(self.tts_voice_lbl)
-        tts_opts_row.addWidget(self.tts_mode_combo, 1)
+        tts_opts_row.addWidget(self.tts_mode_combo,1)
         tts_opts_row.addWidget(self.tts_test_btn)
         layout.addWidget(self.tts_opts_widget)
         self.table_chk = QCheckBox()
         self.table_chk.toggled.connect(self._on_table_toggled)
         layout.addWidget(self.table_chk)
         self.table_section = QFrame()
-        self.table_section.setStyleSheet(
-            "QFrame { background: rgba(16, 20, 46, 0.55); border: 1px solid #2e3461; border-radius: 12px; }"
-        )
+        self.table_section.setStyleSheet(            "QFrame { background: rgba(16, 20, 46, 0.55); border: 1px solid #2e3461; border-radius: 12px; }"        )
         tbl_layout = QVBoxLayout(self.table_section)
-        tbl_layout.setContentsMargins(10, 10, 10, 10)
+        tbl_layout.setContentsMargins(10,10,10,10)
         tbl_layout.setSpacing(8)
         title_row = QHBoxLayout()
         title_row.setSpacing(8)
@@ -2328,7 +1883,7 @@ class AlarmDialogBase(QDialog):
         self.table_title_lbl.setStyleSheet("font-size: 12px; color: #a7add6; border: none;")
         self.table_title_edit = QLineEdit()
         title_row.addWidget(self.table_title_lbl)
-        title_row.addWidget(self.table_title_edit, 1)
+        title_row.addWidget(self.table_title_edit,1)
         tbl_layout.addLayout(title_row)
         tbl_bar1 = QHBoxLayout()
         tbl_bar1.setSpacing(5)
@@ -2338,14 +1893,7 @@ class AlarmDialogBase(QDialog):
         self.tbl_add_col_btn = QPushButton()
         self.tbl_del_col_btn = QPushButton()
         self.tbl_rename_col_btn = QPushButton()
-        for b in (
-            self.tbl_add_row_btn,
-            self.tbl_del_row_btn,
-            self.tbl_rename_row_btn,
-            self.tbl_add_col_btn,
-            self.tbl_del_col_btn,
-            self.tbl_rename_col_btn,
-        ):
+        for b in (            self.tbl_add_row_btn,            self.tbl_del_row_btn,            self.tbl_rename_row_btn,            self.tbl_add_col_btn,            self.tbl_del_col_btn,            self.tbl_rename_col_btn,        ):
             b.setObjectName("small_btn")
             b.setCursor(Qt.PointingHandCursor)
             tbl_bar1.addWidget(b)
@@ -2363,11 +1911,11 @@ class AlarmDialogBase(QDialog):
         self.tbl_tpl_btn.setCursor(Qt.PointingHandCursor)
         self.tbl_tpl_menu = QMenu(self)
         self.act_tpl_periods = QAction(self)
-        self.act_tpl_periods.triggered.connect(lambda: self._apply_template("periods"))
+        self.act_tpl_periods.triggered.connect(lambda:self._apply_template("periods"))
         self.act_tpl_weekly = QAction(self)
-        self.act_tpl_weekly.triggered.connect(lambda: self._apply_template("weekly"))
+        self.act_tpl_weekly.triggered.connect(lambda:self._apply_template("weekly"))
         self.act_tpl_tasks = QAction(self)
-        self.act_tpl_tasks.triggered.connect(lambda: self._apply_template("tasks"))
+        self.act_tpl_tasks.triggered.connect(lambda:self._apply_template("tasks"))
         self.tbl_tpl_menu.addAction(self.act_tpl_periods)
         self.tbl_tpl_menu.addAction(self.act_tpl_weekly)
         self.tbl_tpl_menu.addAction(self.act_tpl_tasks)
@@ -2379,7 +1927,7 @@ class AlarmDialogBase(QDialog):
         tbl_bar2.addWidget(self.tbl_tpl_btn)
         tbl_bar2.addWidget(self.tbl_clear_btn)
         tbl_bar2.addStretch()
-        self.table_widget = QTableWidget(3, 3)
+        self.table_widget = QTableWidget(3,3)
         self.table_widget.setAlternatingRowColors(True)
         self.table_widget.setMinimumHeight(210)
         self.table_widget.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive)
@@ -2396,20 +1944,20 @@ class AlarmDialogBase(QDialog):
         self.table_primary_lbl = QLabel()
         self.table_primary_lbl.setStyleSheet("font-size: 12px; color: #a7add6; border: none;")
         self.table_primary_combo = QComboBox()
-        self.table_primary_combo.addItem("", "row")
-        self.table_primary_combo.addItem("", "col")
+        self.table_primary_combo.addItem("","row")
+        self.table_primary_combo.addItem("","col")
         axis_row.addWidget(self.table_primary_lbl)
-        axis_row.addWidget(self.table_primary_combo, 1)
+        axis_row.addWidget(self.table_primary_combo,1)
         mode_row = QHBoxLayout()
         mode_row.setSpacing(8)
         self.table_read_mode_lbl = QLabel()
         self.table_read_mode_lbl.setStyleSheet("font-size: 12px; color: #a7add6; border: none;")
         self.table_read_mode_combo = QComboBox()
-        self.table_read_mode_combo.addItem("", "all")
-        self.table_read_mode_combo.addItem("", "day_col")
-        self.table_read_mode_combo.addItem("", "day_row")
+        self.table_read_mode_combo.addItem("","all")
+        self.table_read_mode_combo.addItem("","day_col")
+        self.table_read_mode_combo.addItem("","day_row")
         mode_row.addWidget(self.table_read_mode_lbl)
-        mode_row.addWidget(self.table_read_mode_combo, 1)
+        mode_row.addWidget(self.table_read_mode_combo,1)
         tbl_layout.addLayout(tbl_bar1)
         tbl_layout.addLayout(tbl_bar2)
         tbl_layout.addWidget(self.table_widget)
@@ -2420,7 +1968,7 @@ class AlarmDialogBase(QDialog):
         layout.addWidget(self.table_section)
         layout.addStretch()
         scroll.setWidget(body)
-        root.addWidget(scroll, 1)
+        root.addWidget(scroll,1)
         btn_row = QHBoxLayout()
         btn_row.setSpacing(10)
         self.cancel_btn = QPushButton()
@@ -2432,7 +1980,7 @@ class AlarmDialogBase(QDialog):
         self.submit_btn.setCursor(Qt.PointingHandCursor)
         self.submit_btn.clicked.connect(self.on_submit)
         btn_row.addWidget(self.cancel_btn)
-        btn_row.addWidget(self.submit_btn, 1)
+        btn_row.addWidget(self.submit_btn,1)
         root.addLayout(btn_row)
         self._init_default_headers()
         self.set_available_voices([])
@@ -2440,19 +1988,19 @@ class AlarmDialogBase(QDialog):
     def _find_main_window(self):
         p = self.parent()
         while p is not None:
-            if hasattr(p, "preview_speech_text"):
+            if hasattr(p,"preview_speech_text"):
                 return p
             p = p.parent()
         return None
-    def set_available_voices(self, voices: list):
+    def set_available_voices(self,voices:list):
         current_data = self.tts_mode_combo.currentData()
         self._available_voices = list(voices or [])
         self.tts_mode_combo.clear()
-        self.tts_mode_combo.addItem(tr(self.lang, "tts_mode_auto"), "auto")
-        self.tts_mode_combo.addItem(tr(self.lang, "tts_mode_piper_vi"), "piper_vi")
+        self.tts_mode_combo.addItem(tr(self.lang,"tts_mode_auto"),"auto")
+        self.tts_mode_combo.addItem(tr(self.lang,"tts_mode_piper_vi"),"piper_vi")
         for v in self._available_voices:
-            self.tts_mode_combo.addItem(f"🎙 {v['name']}", f"piper:{v['path']}")
-        self.tts_mode_combo.addItem(tr(self.lang, "tts_mode_system"), "system")
+            self.tts_mode_combo.addItem(f"🎙 {v['name']}",f"piper:{v['path']}")
+        self.tts_mode_combo.addItem(tr(self.lang,"tts_mode_system"),"system")
         if current_data:
             idx = self.tts_mode_combo.findData(current_data)
             if idx >= 0:
@@ -2460,260 +2008,200 @@ class AlarmDialogBase(QDialog):
     def _init_default_headers(self):
         cols = self.table_widget.columnCount()
         rows = self.table_widget.rowCount()
-        self.table_widget.setHorizontalHeaderLabels(
-            [tr(self.lang, "table_col_default", i=i + 1) for i in range(cols)]
-        )
-        self.table_widget.setVerticalHeaderLabels(
-            [tr(self.lang, "table_row_default", i=i + 1) for i in range(rows)]
-        )
-    def retranslate_ui(self, lang: str):
+        self.table_widget.setHorizontalHeaderLabels(            [tr(self.lang,"table_col_default",i=i+1)for i in range(cols)]        )
+        self.table_widget.setVerticalHeaderLabels(            [tr(self.lang,"table_row_default",i=i+1)for i in range(rows)]        )
+    def retranslate_ui(self,lang:str):
         self.lang = lang
-        title = tr(lang, self.title_key)
+        title = tr(lang,self.title_key)
         self.setWindowTitle(title)
         self.header_lbl.setText(title)
-        self.time_edit.setToolTip(tr(lang, "time_tooltip"))
-        self.name_lbl.setText(tr(lang, "name_label"))
-        self.name_edit.setPlaceholderText(tr(lang, "name_placeholder"))
-        self.days_lbl.setText(tr(lang, "weekdays_label"))
-        day_map = tr(lang, "weekdays_short")
+        self.time_edit.setToolTip(tr(lang,"time_tooltip"))
+        self.name_lbl.setText(tr(lang,"name_label"))
+        self.name_edit.setPlaceholderText(tr(lang,"name_placeholder"))
+        self.days_lbl.setText(tr(lang,"weekdays_label"))
+        day_map = tr(lang,"weekdays_short")
         for day_num, btn in self.day_buttons.items():
             btn.setText(day_map[day_num])
-        self.custom_date_chk.setText(tr(lang, "custom_dates_chk"))
-        self.add_date_btn.setText(tr(lang, "add_date_btn"))
-        self.repeat_chk.setText(tr(lang, "repeat_chk"))
-        self.every_lbl.setText(tr(lang, "every_lbl"))
-        self.max_lbl.setText(tr(lang, "max_lbl"))
-        self.interval_spin.setSuffix(tr(lang, "min_suffix"))
-        self.interval_spin.setToolTip(tr(lang, "spin_tooltip"))
-        self.count_spin.setSuffix(tr(lang, "times_suffix"))
-        self.count_spin.setToolTip(tr(lang, "spin_tooltip"))
-        self.forever_chk.setText(tr(lang, "forever_chk"))
-        self.browse_btn.setText(tr(lang, "browse_music_btn"))
-        self.clear_music_btn.setToolTip(tr(lang, "clear_music_tooltip"))
-        self.file_label.setText(
-            "♫ " + os.path.basename(self.music_path)
-            if self.music_path else tr(lang, "no_music")
-        )
-        self.speak_chk.setText(tr(lang, "speak_chk"))
-        self.tts_voice_lbl.setText(tr(lang, "tts_voice_lbl"))
+        self.custom_date_chk.setText(tr(lang,"custom_dates_chk"))
+        self.add_date_btn.setText(tr(lang,"add_date_btn"))
+        self.repeat_chk.setText(tr(lang,"repeat_chk"))
+        self.every_lbl.setText(tr(lang,"every_lbl"))
+        self.max_lbl.setText(tr(lang,"max_lbl"))
+        self.interval_spin.setSuffix(tr(lang,"min_suffix"))
+        self.interval_spin.setToolTip(tr(lang,"spin_tooltip"))
+        self.count_spin.setSuffix(tr(lang,"times_suffix"))
+        self.count_spin.setToolTip(tr(lang,"spin_tooltip"))
+        self.forever_chk.setText(tr(lang,"forever_chk"))
+        self.browse_btn.setText(tr(lang,"browse_music_btn"))
+        self.clear_music_btn.setToolTip(tr(lang,"clear_music_tooltip"))
+        self.file_label.setText(            "♫ "+os.path.basename(self.music_path)            if self.music_path else tr(lang,"no_music")        )
+        self.speak_chk.setText(tr(lang,"speak_chk"))
+        self.tts_voice_lbl.setText(tr(lang,"tts_voice_lbl"))
         self.set_available_voices(self._available_voices)
-        self.tts_test_btn.setText(tr(lang, "tts_test_btn"))
-        self.table_chk.setText(tr(lang, "table_chk"))
-        self.table_title_lbl.setText(tr(lang, "table_title_lbl"))
-        self.table_title_edit.setPlaceholderText(tr(lang, "table_title_placeholder"))
-        self.tbl_add_row_btn.setText(tr(lang, "table_add_row"))
-        self.tbl_del_row_btn.setText(tr(lang, "table_del_row"))
-        self.tbl_rename_row_btn.setText(tr(lang, "table_rename_row"))
-        self.tbl_add_col_btn.setText(tr(lang, "table_add_col"))
-        self.tbl_del_col_btn.setText(tr(lang, "table_del_col"))
-        self.tbl_rename_col_btn.setText(tr(lang, "table_rename_col"))
-        self.tbl_tpl_btn.setText(tr(lang, "table_template_btn"))
-        self.tbl_clear_btn.setText(tr(lang, "table_clear_btn"))
-        self.act_tpl_periods.setText(tr(lang, "table_tpl_periods"))
-        self.act_tpl_weekly.setText(tr(lang, "table_tpl_weekly"))
-        self.act_tpl_tasks.setText(tr(lang, "table_tpl_tasks"))
-        self.table_widget.horizontalHeader().setToolTip(tr(lang, "table_header_tooltip"))
-        self.table_widget.verticalHeader().setToolTip(tr(lang, "table_header_tooltip"))
-        self.speak_table_chk.setText(tr(lang, "table_speak_chk"))
-        self.table_primary_lbl.setText(tr(lang, "table_primary_lbl"))
-        self.table_primary_combo.setItemText(0, tr(lang, "table_axis_row"))
-        self.table_primary_combo.setItemText(1, tr(lang, "table_axis_col"))
-        self.table_read_mode_lbl.setText(tr(lang, "table_read_mode_lbl"))
-        self.table_read_mode_combo.setItemText(0, tr(lang, "table_mode_all"))
-        self.table_read_mode_combo.setItemText(1, tr(lang, "table_mode_day_col"))
-        self.table_read_mode_combo.setItemText(2, tr(lang, "table_mode_day_row"))
-        self.cancel_btn.setText(tr(lang, "cancel_btn"))
-        self.submit_btn.setText(tr(lang, self.button_key))
-    def _on_custom_date_toggled(self, checked):
+        self.tts_test_btn.setText(tr(lang,"tts_test_btn"))
+        self.table_chk.setText(tr(lang,"table_chk"))
+        self.table_title_lbl.setText(tr(lang,"table_title_lbl"))
+        self.table_title_edit.setPlaceholderText(tr(lang,"table_title_placeholder"))
+        self.tbl_add_row_btn.setText(tr(lang,"table_add_row"))
+        self.tbl_del_row_btn.setText(tr(lang,"table_del_row"))
+        self.tbl_rename_row_btn.setText(tr(lang,"table_rename_row"))
+        self.tbl_add_col_btn.setText(tr(lang,"table_add_col"))
+        self.tbl_del_col_btn.setText(tr(lang,"table_del_col"))
+        self.tbl_rename_col_btn.setText(tr(lang,"table_rename_col"))
+        self.tbl_tpl_btn.setText(tr(lang,"table_template_btn"))
+        self.tbl_clear_btn.setText(tr(lang,"table_clear_btn"))
+        self.act_tpl_periods.setText(tr(lang,"table_tpl_periods"))
+        self.act_tpl_weekly.setText(tr(lang,"table_tpl_weekly"))
+        self.act_tpl_tasks.setText(tr(lang,"table_tpl_tasks"))
+        self.table_widget.horizontalHeader().setToolTip(tr(lang,"table_header_tooltip"))
+        self.table_widget.verticalHeader().setToolTip(tr(lang,"table_header_tooltip"))
+        self.speak_table_chk.setText(tr(lang,"table_speak_chk"))
+        self.table_primary_lbl.setText(tr(lang,"table_primary_lbl"))
+        self.table_primary_combo.setItemText(0,tr(lang,"table_axis_row"))
+        self.table_primary_combo.setItemText(1,tr(lang,"table_axis_col"))
+        self.table_read_mode_lbl.setText(tr(lang,"table_read_mode_lbl"))
+        self.table_read_mode_combo.setItemText(0,tr(lang,"table_mode_all"))
+        self.table_read_mode_combo.setItemText(1,tr(lang,"table_mode_day_col"))
+        self.table_read_mode_combo.setItemText(2,tr(lang,"table_mode_day_row"))
+        self.cancel_btn.setText(tr(lang,"cancel_btn"))
+        self.submit_btn.setText(tr(lang,self.button_key))
+    def _on_custom_date_toggled(self,checked):
         self.date_edit.setEnabled(checked)
         self.add_date_btn.setEnabled(checked)
-        self.chips_scroll.setVisible(checked and len(self.custom_dates) > 0)
-    def _on_repeat_toggled(self, checked):
+        self.chips_scroll.setVisible(checked and len(self.custom_dates)>0)
+    def _on_repeat_toggled(self,checked):
         self.interval_spin.setEnabled(checked)
         self.forever_chk.setEnabled(checked)
         self.count_spin.setEnabled(checked and not self.forever_chk.isChecked())
-    def _on_forever_toggled(self, checked):
-        self.count_spin.setEnabled(self.repeat_chk.isChecked() and not checked)
-    def _on_table_toggled(self, checked):
+    def _on_forever_toggled(self,checked):
+        self.count_spin.setEnabled(self.repeat_chk.isChecked()and not checked)
+    def _on_table_toggled(self,checked):
         self.table_section.setVisible(checked)
         if checked:
             if self.width() < 620 or self.height() < 760:
-                self.resize(max(self.width(), 640), max(self.height(), 780))
+                self.resize(max(self.width(),640),max(self.height(),780))
         else:
-            self.resize(460, 680)
+            self.resize(460,680)
     def _add_table_row(self):
         r = self.table_widget.rowCount()
         self.table_widget.insertRow(r)
-        self.table_widget.setVerticalHeaderItem(
-            r, QTableWidgetItem(tr(self.lang, "table_row_default", i=r + 1))
-        )
+        self.table_widget.setVerticalHeaderItem(            r,QTableWidgetItem(tr(self.lang,"table_row_default",i=r+1))        )
     def _del_table_row(self):
         rc = self.table_widget.rowCount()
         if rc <= 1:
             return
         cur = self.table_widget.currentRow()
-        self.table_widget.removeRow(cur if cur >= 0 else rc - 1)
+        self.table_widget.removeRow(cur if cur>=0 else rc-1)
     def _add_table_col(self):
         c = self.table_widget.columnCount()
         self.table_widget.insertColumn(c)
-        self.table_widget.setHorizontalHeaderItem(
-            c, QTableWidgetItem(tr(self.lang, "table_col_default", i=c + 1))
-        )
+        self.table_widget.setHorizontalHeaderItem(            c,QTableWidgetItem(tr(self.lang,"table_col_default",i=c+1))        )
     def _del_table_col(self):
         cc = self.table_widget.columnCount()
         if cc <= 1:
             return
         cur = self.table_widget.currentColumn()
-        self.table_widget.removeColumn(cur if cur >= 0 else cc - 1)
+        self.table_widget.removeColumn(cur if cur>=0 else cc-1)
     def _rename_current_col(self):
         col = self.table_widget.currentColumn()
-        self._rename_column_at(col if col >= 0 else 0)
-    def _rename_column_at(self, col: int):
+        self._rename_column_at(col if col>=0 else 0)
+    def _rename_column_at(self,col:int):
         if col < 0 or col >= self.table_widget.columnCount():
             return
         item = self.table_widget.horizontalHeaderItem(col)
-        old_name = item.text() if item else tr(self.lang, "table_col_default", i=col + 1)
-        new_name, ok = QInputDialog.getText(
-            self,
-            tr(self.lang, "table_rename_title"),
-            tr(self.lang, "table_rename_prompt"),
-            QLineEdit.Normal,
-            old_name,
-        )
+        old_name = item.text() if item else tr(self.lang,"table_col_default",i=col+1)
+        new_name, ok = QInputDialog.getText(            self,            tr(self.lang,"table_rename_title"),            tr(self.lang,"table_rename_prompt"),            QLineEdit.Normal,            old_name,        )
         if ok and new_name.strip():
-            self.table_widget.setHorizontalHeaderItem(col, QTableWidgetItem(new_name.strip()))
+            self.table_widget.setHorizontalHeaderItem(col,QTableWidgetItem(new_name.strip()))
     def _rename_current_row(self):
         row = self.table_widget.currentRow()
-        self._rename_row_at(row if row >= 0 else 0)
-    def _rename_row_at(self, row: int):
+        self._rename_row_at(row if row>=0 else 0)
+    def _rename_row_at(self,row:int):
         if row < 0 or row >= self.table_widget.rowCount():
             return
         item = self.table_widget.verticalHeaderItem(row)
-        old_name = item.text() if item else tr(self.lang, "table_row_default", i=row + 1)
-        new_name, ok = QInputDialog.getText(
-            self,
-            tr(self.lang, "table_rename_row_title"),
-            tr(self.lang, "table_rename_row_prompt"),
-            QLineEdit.Normal,
-            old_name,
-        )
+        old_name = item.text() if item else tr(self.lang,"table_row_default",i=row+1)
+        new_name, ok = QInputDialog.getText(            self,            tr(self.lang,"table_rename_row_title"),            tr(self.lang,"table_rename_row_prompt"),            QLineEdit.Normal,            old_name,        )
         if ok and new_name.strip():
-            self.table_widget.setVerticalHeaderItem(row, QTableWidgetItem(new_name.strip()))
+            self.table_widget.setVerticalHeaderItem(row,QTableWidgetItem(new_name.strip()))
     def _clear_table_cells(self):
         for r in range(self.table_widget.rowCount()):
             for c in range(self.table_widget.columnCount()):
-                self.table_widget.setItem(r, c, QTableWidgetItem(""))
-    def _apply_template(self, tpl_name: str):
+                self.table_widget.setItem(r,c,QTableWidgetItem(""))
+    def _apply_template(self,tpl_name:str):
         if tpl_name == "periods":
             if self.lang == "vi":
                 self.table_title_edit.setText("Thời khóa biểu trong ngày")
-                headers = ["Giờ", "Môn học", "Phòng / Ghi chú"]
-                row_headers = ["Tiết 1", "Tiết 2", "Tiết 3"]
-                sample_rows = [
-                    ["07:00", "Toán", "Phòng A101"],
-                    ["09:00", "Tiếng Anh", "Phòng B202"],
-                    ["13:30", "Lập trình", "Phòng Lab 1"],
-                ]
+                headers = ["Giờ","Môn học","Phòng / Ghi chú"]
+                row_headers = ["Tiết 1","Tiết 2","Tiết 3"]
+                sample_rows = [                    ["07:00","Toán","Phòng A101"],                    ["09:00","Tiếng Anh","Phòng B202"],                    ["13:30","Lập trình","Phòng Lab 1"],                ]
             else:
                 self.table_title_edit.setText("Daily Timetable")
-                headers = ["Time", "Subject", "Room / Note"]
-                row_headers = ["Period 1", "Period 2", "Period 3"]
-                sample_rows = [
-                    ["07:00", "Mathematics", "Room A101"],
-                    ["09:00", "English", "Room B202"],
-                    ["13:30", "Programming", "Lab 1"],
-                ]
+                headers = ["Time","Subject","Room / Note"]
+                row_headers = ["Period 1","Period 2","Period 3"]
+                sample_rows = [                    ["07:00","Mathematics","Room A101"],                    ["09:00","English","Room B202"],                    ["13:30","Programming","Lab 1"],                ]
             self.table_primary_combo.setCurrentIndex(self.table_primary_combo.findData("row"))
             self.table_read_mode_combo.setCurrentIndex(self.table_read_mode_combo.findData("all"))
         elif tpl_name == "weekly":
             if self.lang == "vi":
                 self.table_title_edit.setText("Thời khóa biểu tuần")
-                headers = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"]
-                row_headers = ["Sáng", "Chiều"]
-                sample_rows = [
-                    ["Toán", "Văn", "Anh", "Lý", "Hóa", "Tin"],
-                    ["Thể dục", "Sinh", "Sử", "Địa", "Tự học", ""],
-                ]
+                headers = ["Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"]
+                row_headers = ["Sáng","Chiều"]
+                sample_rows = [                    ["Toán","Văn","Anh","Lý","Hóa","Tin"],                    ["Thể dục","Sinh","Sử","Địa","Tự học",""],                ]
             else:
                 self.table_title_edit.setText("Weekly Timetable")
-                headers = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-                row_headers = ["Morning", "Afternoon"]
-                sample_rows = [
-                    ["Math", "Lit", "English", "Physics", "Chem", "CS"],
-                    ["PE", "Bio", "History", "Geo", "Study", ""],
-                ]
+                headers = ["Mon","Tue","Wed","Thu","Fri","Sat"]
+                row_headers = ["Morning","Afternoon"]
+                sample_rows = [                    ["Math","Lit","English","Physics","Chem","CS"],                    ["PE","Bio","History","Geo","Study",""],                ]
             self.table_primary_combo.setCurrentIndex(self.table_primary_combo.findData("col"))
             self.table_read_mode_combo.setCurrentIndex(self.table_read_mode_combo.findData("day_col"))
         else:
             if self.lang == "vi":
                 self.table_title_edit.setText("Danh sách công việc")
-                headers = ["Công việc", "Thời hạn", "Ghi chú"]
-                row_headers = ["Việc 1", "Việc 2", "Việc 3"]
-                sample_rows = [
-                    ["Kiểm tra email", "08:30", "Ưu tiên"],
-                    ["Họp nhóm", "10:00", ""],
-                    ["", "", ""],
-                ]
+                headers = ["Công việc","Thời hạn","Ghi chú"]
+                row_headers = ["Việc 1","Việc 2","Việc 3"]
+                sample_rows = [                    ["Kiểm tra email","08:30","Ưu tiên"],                    ["Họp nhóm","10:00",""],                    ["","",""],                ]
             else:
                 self.table_title_edit.setText("Checklist")
-                headers = ["Task", "Due", "Note"]
-                row_headers = ["Task 1", "Task 2", "Task 3"]
-                sample_rows = [
-                    ["Check emails", "08:30", "Priority"],
-                    ["Team meeting", "10:00", ""],
-                    ["", "", ""],
-                ]
+                headers = ["Task","Due","Note"]
+                row_headers = ["Task 1","Task 2","Task 3"]
+                sample_rows = [                    ["Check emails","08:30","Priority"],                    ["Team meeting","10:00",""],                    ["","",""],                ]
             self.table_primary_combo.setCurrentIndex(self.table_primary_combo.findData("row"))
             self.table_read_mode_combo.setCurrentIndex(self.table_read_mode_combo.findData("all"))
-        self._populate_table(headers, sample_rows, row_headers)
-    def _populate_table(self, headers, rows, row_headers=None):
-        cols = max(1, len(headers))
-        rc = max(1, len(rows))
+        self._populate_table(headers,sample_rows,row_headers)
+    def _populate_table(self,headers,rows,row_headers=None):
+        cols = max(1,len(headers))
+        rc = max(1,len(rows))
         self.table_widget.clear()
         self.table_widget.setColumnCount(cols)
         self.table_widget.setRowCount(rc)
-        padded_headers = [
-            headers[i] if i < len(headers) else tr(self.lang, "table_col_default", i=i + 1)
-            for i in range(cols)
-        ]
+        padded_headers = [            headers[i]if i<len(headers)else tr(self.lang,"table_col_default",i=i+1)            for i in range(cols)        ]
         self.table_widget.setHorizontalHeaderLabels(padded_headers)
         r_hdrs = row_headers or []
-        padded_row_headers = [
-            r_hdrs[i] if (i < len(r_hdrs) and r_hdrs[i].strip())
-            else tr(self.lang, "table_row_default", i=i + 1)
-            for i in range(rc)
-        ]
+        padded_row_headers = [            r_hdrs[i]if (i<len(r_hdrs)and r_hdrs[i].strip())            else tr(self.lang,"table_row_default",i=i+1)            for i in range(rc)        ]
         self.table_widget.setVerticalHeaderLabels(padded_row_headers)
         for r_idx in range(rc):
             r_vals = rows[r_idx] if r_idx < len(rows) else []
             for c_idx in range(cols):
                 val = r_vals[c_idx] if c_idx < len(r_vals) else ""
-                self.table_widget.setItem(r_idx, c_idx, QTableWidgetItem(val))
+                self.table_widget.setItem(r_idx,c_idx,QTableWidgetItem(val))
     def _collect_table_data(self):
         cols = self.table_widget.columnCount()
         rows = self.table_widget.rowCount()
         headers = []
         for c in range(cols):
             h_item = self.table_widget.horizontalHeaderItem(c)
-            headers.append(
-                h_item.text().strip()
-                if h_item and h_item.text().strip()
-                else tr(self.lang, "table_col_default", i=c + 1)
-            )
+            headers.append(                h_item.text().strip()                if h_item and h_item.text().strip()                else tr(self.lang,"table_col_default",i=c+1)            )
         row_headers = []
         for r in range(rows):
             v_item = self.table_widget.verticalHeaderItem(r)
-            row_headers.append(
-                v_item.text().strip()
-                if v_item and v_item.text().strip()
-                else tr(self.lang, "table_row_default", i=r + 1)
-            )
+            row_headers.append(                v_item.text().strip()                if v_item and v_item.text().strip()                else tr(self.lang,"table_row_default",i=r+1)            )
         data_rows = []
         for r in range(rows):
             row_vals = []
             for c in range(cols):
-                item = self.table_widget.item(r, c)
-                row_vals.append(item.text() if item else "")
+                item = self.table_widget.item(r,c)
+                row_vals.append(item.text()if item else"")
             data_rows.append(row_vals)
         return headers, row_headers, data_rows
     def _on_test_speech(self):
@@ -2725,7 +2213,7 @@ class AlarmDialogBase(QDialog):
             pass
         tmp = _TempRow()
         for k, v in data.items():
-            setattr(tmp, k, v)
+            setattr(tmp,k,v)
         win.preview_speech_text(tmp)
     def add_custom_date(self):
         iso = self.date_edit.date().toString(Qt.ISODate)
@@ -2733,7 +2221,7 @@ class AlarmDialogBase(QDialog):
             self.custom_dates.append(iso)
             self.custom_dates.sort()
             self._rebuild_chips()
-    def remove_custom_date(self, iso):
+    def remove_custom_date(self,iso):
         if iso in self.custom_dates:
             self.custom_dates.remove(iso)
             self._rebuild_chips()
@@ -2744,65 +2232,35 @@ class AlarmDialogBase(QDialog):
             if w:
                 w.deleteLater()
         for iso in self.custom_dates:
-            d = QDate.fromString(iso, Qt.ISODate)
+            d = QDate.fromString(iso,Qt.ISODate)
             chip = QPushButton(f"{d.toString('dd/MM/yyyy')} ✕")
             chip.setObjectName("date_chip")
             chip.setCursor(Qt.PointingHandCursor)
-            chip.clicked.connect(lambda _, s=iso: self.remove_custom_date(s))
-            self.chips_layout.insertWidget(self.chips_layout.count() - 1, chip)
-        self.chips_scroll.setVisible(
-            self.custom_date_chk.isChecked() and len(self.custom_dates) > 0
-        )
+            chip.clicked.connect(lambda _,s=iso:self.remove_custom_date(s))
+            self.chips_layout.insertWidget(self.chips_layout.count()-1,chip)
+        self.chips_scroll.setVisible(            self.custom_date_chk.isChecked()and len(self.custom_dates)>0        )
     def browse_music(self):
-        path, _ = QFileDialog.getOpenFileName(
-            self,
-            tr(self.lang, "choose_music_title"),
-            "",
-            tr(self.lang, "audio_filter"),
-        )
+        path, _ = QFileDialog.getOpenFileName(            self,            tr(self.lang,"choose_music_title"),            "",            tr(self.lang,"audio_filter"),        )
         if path:
             self.music_path = path
-            self.file_label.setText("♫ " + os.path.basename(path))
+            self.file_label.setText("♫ "+os.path.basename(path))
     def clear_music(self):
         self.music_path = ""
-        self.file_label.setText(tr(self.lang, "no_music"))
+        self.file_label.setText(tr(self.lang,"no_music"))
     def collect_data(self):
-        weekdays = [d for d, btn in self.day_buttons.items() if btn.isChecked()]
+        weekdays = [d for d,btn in self.day_buttons.items()if btn.isChecked()]
         custom_dates = []
         if self.custom_date_chk.isChecked():
             custom_dates = list(self.custom_dates)
             if not custom_dates:
                 custom_dates = [self.date_edit.date().toString(Qt.ISODate)]
         table_headers, table_row_headers, table_rows = self._collect_table_data()
-        return {
-            "time": self.time_edit.time(),
-            "name": self.name_edit.text().strip() or tr(self.lang, "default_alarm_name"),
-            "music_path": self.music_path,
-            "weekdays": weekdays,
-            "custom_dates": custom_dates,
-            "repeat_enabled": self.repeat_chk.isChecked(),
-            "repeat_interval": self.interval_spin.value(),
-            "repeat_forever": self.forever_chk.isChecked(),
-            "repeat_count": self.count_spin.value(),
-            "speak_enabled": self.speak_chk.isChecked(),
-            "tts_mode": self.tts_mode_combo.currentData() or "auto",
-            "table_enabled": self.table_chk.isChecked(),
-            "table_title": self.table_title_edit.text().strip(),
-            "table_headers": table_headers,
-            "table_row_headers": table_row_headers,
-            "table_rows": table_rows,
-            "table_primary_axis": self.table_primary_combo.currentData() or "row",
-            "table_read_mode": self.table_read_mode_combo.currentData() or "all",
-            "speak_table": self.speak_table_chk.isChecked(),
-        }
-    def load_data(self, data):
-        self.time_edit.setTime(data.get("time", QTime.currentTime()))
-        self.name_edit.setText(data.get("name", ""))
-        self.music_path = data.get("music_path", "")
-        self.file_label.setText(
-            "♫ " + os.path.basename(self.music_path)
-            if self.music_path else tr(self.lang, "no_music")
-        )
+        return {            "time":self.time_edit.time(),            "name":self.name_edit.text().strip()or tr(self.lang,"default_alarm_name"),            "music_path":self.music_path,            "weekdays":weekdays,            "custom_dates":custom_dates,            "repeat_enabled":self.repeat_chk.isChecked(),            "repeat_interval":self.interval_spin.value(),            "repeat_forever":self.forever_chk.isChecked(),            "repeat_count":self.count_spin.value(),            "speak_enabled":self.speak_chk.isChecked(),            "tts_mode":self.tts_mode_combo.currentData()or"auto",            "table_enabled":self.table_chk.isChecked(),            "table_title":self.table_title_edit.text().strip(),            "table_headers":table_headers,            "table_row_headers":table_row_headers,            "table_rows":table_rows,            "table_primary_axis":self.table_primary_combo.currentData()or"row",            "table_read_mode":self.table_read_mode_combo.currentData()or"all",            "speak_table":self.speak_table_chk.isChecked(),        }
+    def load_data(self,data):
+        self.time_edit.setTime(data.get("time",QTime.currentTime()))
+        self.name_edit.setText(data.get("name",""))
+        self.music_path = data.get("music_path","")
+        self.file_label.setText(            "♫ "+os.path.basename(self.music_path)            if self.music_path else tr(self.lang,"no_music")        )
         weekdays = set(data.get("weekdays", []))
         for d, btn in self.day_buttons.items():
             btn.setChecked(d in weekdays)
@@ -2810,119 +2268,81 @@ class AlarmDialogBase(QDialog):
         has_custom = len(self.custom_dates) > 0
         self.custom_date_chk.setChecked(has_custom)
         if has_custom:
-            first_d = QDate.fromString(self.custom_dates[0], Qt.ISODate)
+            first_d = QDate.fromString(self.custom_dates[0],Qt.ISODate)
             if first_d.isValid():
                 self.date_edit.setDate(first_d)
         else:
             self.date_edit.setDate(QDate.currentDate())
         self._rebuild_chips()
-        rep_on = data.get("repeat_enabled", False)
+        rep_on = data.get("repeat_enabled",False)
         self.repeat_chk.setChecked(rep_on)
-        self.interval_spin.setValue(data.get("repeat_interval", 5))
-        self.forever_chk.setChecked(data.get("repeat_forever", False))
-        self.count_spin.setValue(data.get("repeat_count", 3))
+        self.interval_spin.setValue(data.get("repeat_interval",5))
+        self.forever_chk.setChecked(data.get("repeat_forever",False))
+        self.count_spin.setValue(data.get("repeat_count",3))
         self._on_repeat_toggled(rep_on)
-        self.speak_chk.setChecked(data.get("speak_enabled", False))
-        tts_mode = data.get("tts_mode", "auto")
+        self.speak_chk.setChecked(data.get("speak_enabled",False))
+        tts_mode = data.get("tts_mode","auto")
         idx = self.tts_mode_combo.findData(tts_mode)
-        self.tts_mode_combo.setCurrentIndex(idx if idx >= 0 else 0)
-        tbl_on = data.get("table_enabled", False)
-        self.table_title_edit.setText(data.get("table_title", ""))
-        headers = data.get("table_headers") or [
-            tr(self.lang, "table_col_default", i=i + 1) for i in range(3)
-        ]
-        rows = data.get("table_rows") or [["", "", ""], ["", "", ""], ["", "", ""]]
-        row_headers = data.get("table_row_headers") or [
-            tr(self.lang, "table_row_default", i=i + 1) for i in range(len(rows))
-        ]
-        self._populate_table(headers, rows, row_headers)
-        self.speak_table_chk.setChecked(data.get("speak_table", True))
-        p_idx = self.table_primary_combo.findData(data.get("table_primary_axis", "row"))
-        self.table_primary_combo.setCurrentIndex(p_idx if p_idx >= 0 else 0)
-        m_idx = self.table_read_mode_combo.findData(data.get("table_read_mode", "all"))
-        self.table_read_mode_combo.setCurrentIndex(m_idx if m_idx >= 0 else 0)
+        self.tts_mode_combo.setCurrentIndex(idx if idx>=0 else 0)
+        tbl_on = data.get("table_enabled",False)
+        self.table_title_edit.setText(data.get("table_title",""))
+        headers = data.get("table_headers") or [            tr(self.lang,"table_col_default",i=i+1)for i in range(3)        ]
+        rows = data.get("table_rows") or [["","",""], ["","",""], ["","",""]]
+        row_headers = data.get("table_row_headers") or [            tr(self.lang,"table_row_default",i=i+1)for i in range(len(rows))        ]
+        self._populate_table(headers,rows,row_headers)
+        self.speak_table_chk.setChecked(data.get("speak_table",True))
+        p_idx = self.table_primary_combo.findData(data.get("table_primary_axis","row"))
+        self.table_primary_combo.setCurrentIndex(p_idx if p_idx>=0 else 0)
+        m_idx = self.table_read_mode_combo.findData(data.get("table_read_mode","all"))
+        self.table_read_mode_combo.setCurrentIndex(m_idx if m_idx>=0 else 0)
         self.table_chk.setChecked(tbl_on)
         self._on_table_toggled(tbl_on)
     def on_submit(self):
         raise NotImplementedError
 class AddAlarmWindow(AlarmDialogBase):
     alarm_created = Signal(dict)
-    def __init__(self, parent=None, lang="en"):
-        super().__init__(
-            parent,
-            title_key="new_alarm_title",
-            button_key="create_alarm_btn",
-            lang=lang,
-        )
+    def __init__(self,parent=None,lang="en"):
+        super().__init__(            parent,            title_key="new_alarm_title",            button_key="create_alarm_btn",            lang=lang,        )
     def reset(self):
-        self.load_data({
-            "time": QTime.currentTime(),
-            "name": "",
-            "music_path": "",
-            "weekdays": [],
-            "custom_dates": [],
-            "repeat_enabled": False,
-            "repeat_interval": 5,
-            "repeat_forever": False,
-            "repeat_count": 3,
-            "speak_enabled": False,
-            "tts_mode": "auto",
-            "table_enabled": False,
-            "table_title": "",
-            "table_headers": [
-                tr(self.lang, "table_col_default", i=i + 1) for i in range(3)
-            ],
-            "table_row_headers": [
-                tr(self.lang, "table_row_default", i=i + 1) for i in range(3)
-            ],
-            "table_rows": [["", "", ""], ["", "", ""], ["", "", ""]],
-            "table_primary_axis": "row",
-            "table_read_mode": "all",
-            "speak_table": True,
-        })
+        self.load_data({            "time":QTime.currentTime(),            "name":"",            "music_path":"",            "weekdays": [],            "custom_dates": [],            "repeat_enabled":False,            "repeat_interval":5,            "repeat_forever":False,            "repeat_count":3,            "speak_enabled":False,            "tts_mode":"auto",            "table_enabled":False,            "table_title":"",            "table_headers": [                tr(self.lang,"table_col_default",i=i+1)for i in range(3)            ],            "table_row_headers": [                tr(self.lang,"table_row_default",i=i+1)for i in range(3)            ],            "table_rows": [["","",""], ["","",""], ["","",""]],            "table_primary_axis":"row",            "table_read_mode":"all",            "speak_table":True,        })
         self.name_edit.setFocus()
     def on_submit(self):
         self.alarm_created.emit(self.collect_data())
         self.accept()
 class EditAlarmWindow(AlarmDialogBase):
     saved = Signal(dict)
-    def __init__(self, parent=None, lang="en"):
-        super().__init__(
-            parent,
-            title_key="edit_alarm_title",
-            button_key="save_changes_btn",
-            lang=lang,
-        )
+    def __init__(self,parent=None,lang="en"):
+        super().__init__(            parent,            title_key="edit_alarm_title",            button_key="save_changes_btn",            lang=lang,        )
     def on_submit(self):
         self.saved.emit(self.collect_data())
         self.accept()
 class AlarmRow(QFrame):
     delete_requested = Signal(object)
     edit_requested = Signal(object)
-    toggled_changed = Signal(object, bool)
-    def __init__(self, data, lang="en", voices=None):
+    toggled_changed = Signal(object,bool)
+    def __init__(self,data,lang="en",voices=None):
         super().__init__()
         self.setObjectName("row")
         self.lang = lang
         self.time = data["time"]
         self.name = data["name"]
-        self.music_path = data.get("music_path", "")
+        self.music_path = data.get("music_path","")
         self.weekdays = list(data.get("weekdays", []))
         self.custom_dates = list(data.get("custom_dates", []))
-        self.repeat_enabled = data.get("repeat_enabled", False)
-        self.repeat_interval = data.get("repeat_interval", 5)
-        self.repeat_forever = data.get("repeat_forever", False)
-        self.repeat_count = data.get("repeat_count", 3)
-        self.speak_enabled = data.get("speak_enabled", False)
-        self.tts_mode = data.get("tts_mode", "auto")
-        self.table_enabled = data.get("table_enabled", False)
-        self.table_title = data.get("table_title", "")
+        self.repeat_enabled = data.get("repeat_enabled",False)
+        self.repeat_interval = data.get("repeat_interval",5)
+        self.repeat_forever = data.get("repeat_forever",False)
+        self.repeat_count = data.get("repeat_count",3)
+        self.speak_enabled = data.get("speak_enabled",False)
+        self.tts_mode = data.get("tts_mode","auto")
+        self.table_enabled = data.get("table_enabled",False)
+        self.table_title = data.get("table_title","")
         self.table_headers = list(data.get("table_headers", []))
         self.table_row_headers = list(data.get("table_row_headers", []))
-        self.table_rows = [list(r) for r in data.get("table_rows", [])]
-        self.table_primary_axis = data.get("table_primary_axis", "row")
-        self.table_read_mode = data.get("table_read_mode", "all")
-        self.speak_table = data.get("speak_table", True)
+        self.table_rows = [list(r)for r in data.get("table_rows", [])]
+        self.table_primary_axis = data.get("table_primary_axis","row")
+        self.table_read_mode = data.get("table_read_mode","all")
+        self.speak_table = data.get("speak_table",True)
         self.fired_key = ""
         self.snooze_dt = None
         self.current_ring = 0
@@ -2938,19 +2358,19 @@ class AlarmRow(QFrame):
         self.snooze_label.setObjectName("row_snooze")
         self.snooze_label.setVisible(False)
         self.toggle = ToggleSwitch()
-        self.toggle.setChecked(data.get("enabled", True))
+        self.toggle.setChecked(data.get("enabled",True))
         self.toggle.toggled.connect(self.on_toggled)
         self.edit_btn = QPushButton("✎")
         self.edit_btn.setObjectName("edit_btn")
-        self.edit_btn.setFixedSize(34, 34)
+        self.edit_btn.setFixedSize(34,34)
         self.edit_btn.setCursor(Qt.PointingHandCursor)
         self.del_button = QPushButton("✕")
         self.del_button.setObjectName("del_button")
-        self.del_button.setFixedSize(34, 34)
+        self.del_button.setFixedSize(34,34)
         self.del_button.setCursor(Qt.PointingHandCursor)
         self.edit_btn.clicked.connect(self.show_edit_dialog)
-        self.del_button.clicked.connect(lambda: self.delete_requested.emit(self))
-        self.edit_dialog = EditAlarmWindow(self, lang=self.lang)
+        self.del_button.clicked.connect(lambda:self.delete_requested.emit(self))
+        self.edit_dialog = EditAlarmWindow(self,lang=self.lang)
         self.edit_dialog.set_available_voices(voices or [])
         self.edit_dialog.saved.connect(self.on_saved)
         info = QVBoxLayout()
@@ -2966,52 +2386,31 @@ class AlarmRow(QFrame):
         actions.addWidget(self.edit_btn)
         actions.addWidget(self.del_button)
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(17, 13, 12, 13)
+        layout.setContentsMargins(17,13,12,13)
         layout.setSpacing(10)
-        layout.addLayout(info, 1)
+        layout.addLayout(info,1)
         layout.addLayout(actions)
         self.refresh_labels()
         self._apply_enabled_style(self.toggle.isChecked())
-    def set_available_voices(self, voices: list):
+    def set_available_voices(self,voices:list):
         self.edit_dialog.set_available_voices(voices)
-    def retranslate_ui(self, lang: str):
+    def retranslate_ui(self,lang:str):
         self.lang = lang
         self.edit_dialog.retranslate_ui(lang)
         self.refresh_labels()
     def has_table_content(self) -> bool:
         if not self.table_enabled:
             return False
-        return any(any((cell or "").strip() for cell in r) for r in self.table_rows)
+        return any(any((cell or"").strip()for cell in r)for r in self.table_rows)
     def to_dict(self):
-        return {
-            "time": self.time.toString("HH:mm"),
-            "name": self.name,
-            "music_path": self.music_path,
-            "enabled": self.toggle.isChecked(),
-            "weekdays": self.weekdays,
-            "custom_dates": self.custom_dates,
-            "repeat_enabled": self.repeat_enabled,
-            "repeat_interval": self.repeat_interval,
-            "repeat_forever": self.repeat_forever,
-            "repeat_count": self.repeat_count,
-            "speak_enabled": self.speak_enabled,
-            "tts_mode": self.tts_mode,
-            "table_enabled": self.table_enabled,
-            "table_title": self.table_title,
-            "table_headers": self.table_headers,
-            "table_row_headers": self.table_row_headers,
-            "table_rows": self.table_rows,
-            "table_primary_axis": self.table_primary_axis,
-            "table_read_mode": self.table_read_mode,
-            "speak_table": self.speak_table,
-        }
+        return {            "time":self.time.toString("HH:mm"),            "name":self.name,            "music_path":self.music_path,            "enabled":self.toggle.isChecked(),            "weekdays":self.weekdays,            "custom_dates":self.custom_dates,            "repeat_enabled":self.repeat_enabled,            "repeat_interval":self.repeat_interval,            "repeat_forever":self.repeat_forever,            "repeat_count":self.repeat_count,            "speak_enabled":self.speak_enabled,            "tts_mode":self.tts_mode,            "table_enabled":self.table_enabled,            "table_title":self.table_title,            "table_headers":self.table_headers,            "table_row_headers":self.table_row_headers,            "table_rows":self.table_rows,            "table_primary_axis":self.table_primary_axis,            "table_read_mode":self.table_read_mode,            "speak_table":self.speak_table,        }
     def can_repeat_more(self):
         if not self.repeat_enabled:
             return False
         if self.repeat_forever:
             return True
         return self.current_ring < self.repeat_count
-    def matches_date(self, d: QDate) -> bool:
+    def matches_date(self,d:QDate) -> bool:
         if not self.weekdays and not self.custom_dates:
             return True
         if d.dayOfWeek() in self.weekdays:
@@ -3019,17 +2418,17 @@ class AlarmRow(QFrame):
         if d.toString(Qt.ISODate) in self.custom_dates:
             return True
         return False
-    def next_trigger_dt(self, current_dt: QDateTime):
+    def next_trigger_dt(self,current_dt:QDateTime):
         if not self.toggle.isChecked():
             return None
         if self.snooze_dt is not None:
             return self.snooze_dt
-        return compute_next_trigger_dt(self.to_dict(), current_dt)
-    def has_future_schedule(self, today: QDate) -> bool:
+        return compute_next_trigger_dt(self.to_dict(),current_dt)
+    def has_future_schedule(self,today:QDate) -> bool:
         if self.weekdays:
             return True
         for iso in self.custom_dates:
-            d = QDate.fromString(iso, Qt.ISODate)
+            d = QDate.fromString(iso,Qt.ISODate)
             if d.isValid() and d > today:
                 return True
         return False
@@ -3038,87 +2437,49 @@ class AlarmRow(QFrame):
         self.name_label.setText(self.name)
         parts = []
         if self.weekdays:
-            day_map = tr(self.lang, "weekdays_short")
+            day_map = tr(self.lang,"weekdays_short")
             if len(self.weekdays) == 7:
-                parts.append(tr(self.lang, "every_day"))
+                parts.append(tr(self.lang,"every_day"))
             else:
-                parts.append(", ".join(day_map[d] for d in sorted(self.weekdays)))
+                parts.append(", ".join(day_map[d]for d in sorted(self.weekdays)))
         if self.custom_dates:
-            formatted = [
-                QDate.fromString(s, Qt.ISODate).toString("dd/MM")
-                for s in self.custom_dates[:3]
-            ]
+            formatted = [                QDate.fromString(s,Qt.ISODate).toString("dd/MM")                for s in self.custom_dates[:3]            ]
             if len(self.custom_dates) > 3:
                 formatted.append(f"+{len(self.custom_dates) - 3}")
-            parts.append(tr(self.lang, "dates_prefix") + ", ".join(formatted))
+            parts.append(tr(self.lang,"dates_prefix")+", ".join(formatted))
         if not parts:
-            parts.append(tr(self.lang, "once"))
-        self.schedule_label.setText("📅 " + " • ".join(parts))
+            parts.append(tr(self.lang,"once"))
+        self.schedule_label.setText("📅 "+" • ".join(parts))
         meta = []
-        filename = (
-            os.path.basename(self.music_path)
-            if self.music_path else tr(self.lang, "default_beep")
-        )
-        meta.append("♫ " + filename)
+        filename = (            os.path.basename(self.music_path)            if self.music_path else tr(self.lang,"default_beep")        )
+        meta.append("♫ "+filename)
         if self.repeat_enabled:
             cnt = "∞" if self.repeat_forever else f"{self.repeat_count}x"
             min_unit = "p" if self.lang == "vi" else "m"
             meta.append(f"↻ {self.repeat_interval}{min_unit} ({cnt})")
         if self.speak_enabled:
-            meta.append(tr(self.lang, "voice_tag"))
+            meta.append(tr(self.lang,"voice_tag"))
         if self.table_enabled:
-            non_empty_rows = [
-                r for r in self.table_rows if any((c or "").strip() for c in r)
-            ]
+            non_empty_rows = [                r for r in self.table_rows if any((c or"").strip()for c in r)            ]
             rc = len(non_empty_rows) if non_empty_rows else len(self.table_rows)
-            cc = len(self.table_headers) if self.table_headers else (
-                len(self.table_rows[0]) if self.table_rows else 0
-            )
-            lbl = tr(self.lang, "table_tag", r=rc, c=cc)
+            cc = len(self.table_headers) if self.table_headers else (                len(self.table_rows[0])if self.table_rows else 0            )
+            lbl = tr(self.lang,"table_tag",r=rc,c=cc)
             if self.table_title:
                 lbl = f"{lbl} ({self.table_title})"
             meta.append(lbl)
         self.meta_label.setText("  •  ".join(meta))
         if self.snooze_dt is not None and self.toggle.isChecked():
             total_txt = "∞" if self.repeat_forever else str(self.repeat_count)
-            self.snooze_label.setText(
-                tr(
-                    self.lang,
-                    "snoozed_status",
-                    time=self.snooze_dt.toString("HH:mm:ss"),
-                    cur=self.current_ring + 1,
-                    total=total_txt,
-                )
-            )
+            self.snooze_label.setText(                tr(                    self.lang,                    "snoozed_status",                    time=self.snooze_dt.toString("HH:mm:ss"),                    cur=self.current_ring+1,                    total=total_txt,                )            )
             self.snooze_label.setVisible(True)
         else:
             self.snooze_label.setVisible(False)
     def show_edit_dialog(self):
-        self.edit_dialog.load_data({
-            "time": self.time,
-            "name": self.name,
-            "music_path": self.music_path,
-            "weekdays": self.weekdays,
-            "custom_dates": self.custom_dates,
-            "repeat_enabled": self.repeat_enabled,
-            "repeat_interval": self.repeat_interval,
-            "repeat_forever": self.repeat_forever,
-            "repeat_count": self.repeat_count,
-            "speak_enabled": self.speak_enabled,
-            "tts_mode": self.tts_mode,
-            "table_enabled": self.table_enabled,
-            "table_title": self.table_title,
-            "table_headers": self.table_headers,
-            "table_row_headers": self.table_row_headers,
-            "table_rows": self.table_rows,
-            "table_primary_axis": self.table_primary_axis,
-            "table_read_mode": self.table_read_mode,
-            "speak_table": self.speak_table,
-        })
+        self.edit_dialog.load_data({            "time":self.time,            "name":self.name,            "music_path":self.music_path,            "weekdays":self.weekdays,            "custom_dates":self.custom_dates,            "repeat_enabled":self.repeat_enabled,            "repeat_interval":self.repeat_interval,            "repeat_forever":self.repeat_forever,            "repeat_count":self.repeat_count,            "speak_enabled":self.speak_enabled,            "tts_mode":self.tts_mode,            "table_enabled":self.table_enabled,            "table_title":self.table_title,            "table_headers":self.table_headers,            "table_row_headers":self.table_row_headers,            "table_rows":self.table_rows,            "table_primary_axis":self.table_primary_axis,            "table_read_mode":self.table_read_mode,            "speak_table":self.speak_table,        })
         self.edit_dialog.show()
         self.edit_dialog.raise_()
         self.edit_dialog.activateWindow()
-    def on_saved(self, data):
+    def on_saved(self,data):
         self.time = data["time"]
         self.name = data["name"]
         self.music_path = data["music_path"]
@@ -3129,35 +2490,35 @@ class AlarmRow(QFrame):
         self.repeat_forever = data["repeat_forever"]
         self.repeat_count = data["repeat_count"]
         self.speak_enabled = data["speak_enabled"]
-        self.tts_mode = data.get("tts_mode", "auto")
-        self.table_enabled = data.get("table_enabled", False)
-        self.table_title = data.get("table_title", "")
+        self.tts_mode = data.get("tts_mode","auto")
+        self.table_enabled = data.get("table_enabled",False)
+        self.table_title = data.get("table_title","")
         self.table_headers = list(data.get("table_headers", []))
         self.table_row_headers = list(data.get("table_row_headers", []))
-        self.table_rows = [list(r) for r in data.get("table_rows", [])]
-        self.table_primary_axis = data.get("table_primary_axis", "row")
-        self.table_read_mode = data.get("table_read_mode", "all")
-        self.speak_table = data.get("speak_table", True)
+        self.table_rows = [list(r)for r in data.get("table_rows", [])]
+        self.table_primary_axis = data.get("table_primary_axis","row")
+        self.table_read_mode = data.get("table_read_mode","all")
+        self.speak_table = data.get("speak_table",True)
         self.fired_key = ""
         self.snooze_dt = None
         self.current_ring = 0
         self.refresh_labels()
         self.edit_requested.emit(self)
-    def _apply_enabled_style(self, on):
-        self.time_label.setStyleSheet("color: white;" if on else "color: #626989;")
-    def on_toggled(self, on):
+    def _apply_enabled_style(self,on):
+        self.time_label.setStyleSheet("color: white;"if on else"color: #626989;")
+    def on_toggled(self,on):
         self._apply_enabled_style(on)
         if not on:
             self.snooze_dt = None
             self.current_ring = 0
         self.refresh_labels()
-        self.toggled_changed.emit(self, on)
+        self.toggled_changed.emit(self,on)
 class AlarmWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.setObjectName("main")
         self.setWindowIcon(get_app_icon())
-        self.resize(460, 760)
+        self.resize(460,760)
         self.lang = "en"
         self.rows = []
         self.bg_image_path = ""
@@ -3191,8 +2552,8 @@ class AlarmWindow(QWidget):
         self.settings_btn = QPushButton()
         self.settings_btn.setObjectName("settings_btn")
         self.settings_btn.setIcon(get_settings_icon())
-        self.settings_btn.setIconSize(QSize(20, 20))
-        self.settings_btn.setFixedSize(36, 36)
+        self.settings_btn.setIconSize(QSize(20,20))
+        self.settings_btn.setFixedSize(36,36)
         self.settings_btn.setCursor(Qt.PointingHandCursor)
         self.settings_btn.clicked.connect(self.open_settings_window)
         self.exit_btn = QPushButton()
@@ -3205,7 +2566,7 @@ class AlarmWindow(QWidget):
         top_bar.addStretch()
         top_bar.addWidget(self.settings_btn)
         top_bar.addWidget(self.exit_btn)
-        self.settings_dialog = SettingsDialog(self, lang=self.lang)
+        self.settings_dialog = SettingsDialog(self,lang=self.lang)
         self.settings_dialog.language_changed.connect(self._on_language_changed)
         self.settings_dialog.on_top_changed.connect(self._on_top_changed)
         self.settings_dialog.background_choose_requested.connect(self.choose_background)
@@ -3219,8 +2580,8 @@ class AlarmWindow(QWidget):
         self.clock_label.setAlignment(Qt.AlignCenter)
         glow = QGraphicsDropShadowEffect(self.clock_label)
         glow.setBlurRadius(40)
-        glow.setOffset(0, 0)
-        glow.setColor(QColor(124, 92, 255, 150))
+        glow.setOffset(0,0)
+        glow.setColor(QColor(124,92,255,150))
         self.clock_label.setGraphicsEffect(glow)
         self.date_label = QLabel()
         self.date_label.setObjectName("date")
@@ -3236,7 +2597,7 @@ class AlarmWindow(QWidget):
         self.add_button.setObjectName("add_button")
         self.add_button.setCursor(Qt.PointingHandCursor)
         self.add_button.clicked.connect(self.show_add_dialog)
-        self.add_dialog = AddAlarmWindow(self, lang=self.lang)
+        self.add_dialog = AddAlarmWindow(self,lang=self.lang)
         self.add_dialog.alarm_created.connect(self.add_alarm)
         self.section_label = QLabel()
         self.section_label.setObjectName("section")
@@ -3252,7 +2613,7 @@ class AlarmWindow(QWidget):
         container = QWidget()
         container.setObjectName("list_container")
         self.list_layout = QVBoxLayout(container)
-        self.list_layout.setContentsMargins(0, 0, 5, 0)
+        self.list_layout.setContentsMargins(0,0,5,0)
         self.list_layout.setSpacing(11)
         self.list_layout.addWidget(self.empty_label)
         self.list_layout.addStretch()
@@ -3261,7 +2622,7 @@ class AlarmWindow(QWidget):
         scroll.setWidget(container)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(24, 16, 24, 22)
+        layout.setContentsMargins(24,16,24,22)
         layout.setSpacing(12)
         layout.addLayout(top_bar)
         layout.addWidget(self.clock_label)
@@ -3271,7 +2632,7 @@ class AlarmWindow(QWidget):
         layout.addWidget(self.add_button)
         layout.addSpacing(6)
         layout.addLayout(section_row)
-        layout.addWidget(scroll, 1)
+        layout.addWidget(scroll,1)
         self._init_tray()
         self.load_config()
         self.retranslate_ui(self.lang)
@@ -3280,7 +2641,7 @@ class AlarmWindow(QWidget):
         self.timer.start(1000)
         self.tick()
     def _init_tray(self):
-        self.tray_icon = QSystemTrayIcon(get_app_icon(), self)
+        self.tray_icon = QSystemTrayIcon(get_app_icon(),self)
         self.tray_menu = QMenu()
         self.tray_show_action = QAction(self)
         font = self.tray_show_action.font()
@@ -3298,8 +2659,8 @@ class AlarmWindow(QWidget):
         self.tray_icon.setContextMenu(self.tray_menu)
         self.tray_icon.activated.connect(self.on_tray_activated)
         self.tray_icon.show()
-    def on_tray_activated(self, reason):
-        if reason in (QSystemTrayIcon.Trigger, QSystemTrayIcon.DoubleClick):
+    def on_tray_activated(self,reason):
+        if reason in (QSystemTrayIcon.Trigger,QSystemTrayIcon.DoubleClick):
             if self.isVisible() and not self.isMinimized():
                 self.raise_()
                 self.activateWindow()
@@ -3331,55 +2692,43 @@ class AlarmWindow(QWidget):
         self.close()
         QApplication.quit()
     def open_settings_window(self):
-        self.settings_dialog.sync_state(
-            self.lang,
-            self.alarm_on_top,
-            self.bg_image_path,
-            self.tts_engine.voices,
-            downloading=self.tts_engine.is_downloading(),
-        )
+        self.settings_dialog.sync_state(            self.lang,            self.alarm_on_top,            self.bg_image_path,            self.tts_engine.voices,            downloading=self.tts_engine.is_downloading(),        )
         self.settings_dialog.show()
         self.settings_dialog.raise_()
         self.settings_dialog.activateWindow()
-    def _on_language_changed(self, new_lang: str):
+    def _on_language_changed(self,new_lang:str):
         self.retranslate_ui(new_lang)
         self.save_config()
-    def _on_top_changed(self, on_top: bool):
+    def _on_top_changed(self,on_top:bool):
         self.alarm_on_top = bool(on_top)
         if self.active_ring_dialog is not None:
             self.active_ring_dialog.set_always_on_top(self.alarm_on_top)
         self.save_config()
-    def _on_add_onnx_voice(self, path: str, name: str):
-        if self.tts_engine.add_onnx_voice(path, name):
+    def _on_add_onnx_voice(self,path:str,name:str):
+        if self.tts_engine.add_onnx_voice(path,name):
             self.save_config()
-    def _on_remove_onnx_voice(self, path: str):
+    def _on_remove_onnx_voice(self,path:str):
         self.tts_engine.remove_onnx_voice(path)
         self.save_config()
-    def _on_voices_changed(self, voices: list):
+    def _on_voices_changed(self,voices:list):
         self.add_dialog.set_available_voices(voices)
         for row in self.rows:
             row.set_available_voices(voices)
         if self.settings_dialog.isVisible():
-            self.settings_dialog.sync_state(
-                self.lang,
-                self.alarm_on_top,
-                self.bg_image_path,
-                voices,
-                downloading=self.tts_engine.is_downloading(),
-            )
-    def retranslate_ui(self, lang: str):
+            self.settings_dialog.sync_state(                self.lang,                self.alarm_on_top,                self.bg_image_path,                voices,                downloading=self.tts_engine.is_downloading(),            )
+    def retranslate_ui(self,lang:str):
         self.lang = lang if lang in TRANSLATIONS else "en"
-        self.setWindowTitle(tr(self.lang, "app_title"))
-        self.settings_btn.setToolTip(tr(self.lang, "settings_tooltip"))
-        self.exit_btn.setText(tr(self.lang, "exit_btn"))
-        self.exit_btn.setToolTip(tr(self.lang, "exit_tooltip"))
-        self.add_button.setText(tr(self.lang, "add_btn"))
-        self.section_label.setText(tr(self.lang, "section_alarms"))
-        self.empty_label.setText(tr(self.lang, "empty_alarms"))
-        self.tray_icon.setToolTip(tr(self.lang, "app_title"))
-        self.tray_show_action.setText(tr(self.lang, "tray_show"))
-        self.tray_add_action.setText(tr(self.lang, "tray_add"))
-        self.tray_exit_action.setText(tr(self.lang, "tray_exit"))
+        self.setWindowTitle(tr(self.lang,"app_title"))
+        self.settings_btn.setToolTip(tr(self.lang,"settings_tooltip"))
+        self.exit_btn.setText(tr(self.lang,"exit_btn"))
+        self.exit_btn.setToolTip(tr(self.lang,"exit_tooltip"))
+        self.add_button.setText(tr(self.lang,"add_btn"))
+        self.section_label.setText(tr(self.lang,"section_alarms"))
+        self.empty_label.setText(tr(self.lang,"empty_alarms"))
+        self.tray_icon.setToolTip(tr(self.lang,"app_title"))
+        self.tray_show_action.setText(tr(self.lang,"tray_show"))
+        self.tray_add_action.setText(tr(self.lang,"tray_add"))
+        self.tray_exit_action.setText(tr(self.lang,"tray_exit"))
         self.add_dialog.retranslate_ui(self.lang)
         for row in self.rows:
             row.retranslate_ui(self.lang)
@@ -3388,91 +2737,58 @@ class AlarmWindow(QWidget):
         self.settings_dialog.retranslate_ui(self.lang)
         self.refresh_list()
         self._update_date_label(QDate.currentDate())
-    def _update_date_label(self, today: QDate):
+    def _update_date_label(self,today:QDate):
         if self.lang == "vi":
-            weekday_name = tr("vi", "weekdays_full")[today.dayOfWeek()]
+            weekday_name = tr("vi","weekdays_full")[today.dayOfWeek()]
             self.date_label.setText(f"{weekday_name}, {today.toString('dd/MM/yyyy')}")
         else:
             en_locale = QLocale(QLocale.English)
-            self.date_label.setText(en_locale.toString(today, "dddd, dd/MM/yyyy"))
+            self.date_label.setText(en_locale.toString(today,"dddd, dd/MM/yyyy"))
     def download_piper_vi_voice(self):
         if not HAS_PIPER:
-            QMessageBox.warning(
-                self,
-                tr(self.lang, "piper_title"),
-                tr(self.lang, "piper_missing_pkg"),
-            )
+            QMessageBox.warning(                self,                tr(self.lang,"piper_title"),                tr(self.lang,"piper_missing_pkg"),            )
             return
         self.settings_dialog.set_downloading(True)
         self.tts_engine.download_default_vi()
-    def _on_piper_download_ok(self, onnx_path: str):
+    def _on_piper_download_ok(self,onnx_path:str):
         self.settings_dialog.set_downloading(False)
         self.save_config()
-        QMessageBox.information(
-            self,
-            tr(self.lang, "piper_title"),
-            tr(self.lang, "piper_download_ok", path=onnx_path),
-        )
-    def _on_piper_download_fail(self, err: str):
+        QMessageBox.information(            self,            tr(self.lang,"piper_title"),            tr(self.lang,"piper_download_ok",path=onnx_path),        )
+    def _on_piper_download_fail(self,err:str):
         self.settings_dialog.set_downloading(False)
-        QMessageBox.warning(
-            self,
-            tr(self.lang, "piper_title"),
-            tr(self.lang, "piper_download_fail", err=err),
-        )
-    def test_piper_voice(self, path: str = ""):
+        QMessageBox.warning(            self,            tr(self.lang,"piper_title"),            tr(self.lang,"piper_download_fail",err=err),        )
+    def test_piper_voice(self,path:str=""):
         if not HAS_PIPER:
-            QMessageBox.warning(
-                self,
-                tr(self.lang, "piper_title"),
-                tr(self.lang, "piper_missing_pkg"),
-            )
+            QMessageBox.warning(                self,                tr(self.lang,"piper_title"),                tr(self.lang,"piper_missing_pkg"),            )
             return
-        model_path = path if (path and os.path.isfile(path)) else find_piper_vi_model(
-            self.tts_engine.default_model_path, self.tts_engine.voices
-        )
+        model_path = path if (path and os.path.isfile(path)) else find_piper_vi_model(            self.tts_engine.default_model_path,self.tts_engine.voices        )
         if not model_path:
-            ans = QMessageBox.question(
-                self,
-                tr(self.lang, "piper_title"),
-                tr(self.lang, "piper_model_missing"),
-            )
+            ans = QMessageBox.question(                self,                tr(self.lang,"piper_title"),                tr(self.lang,"piper_model_missing"),            )
             if ans == QMessageBox.Yes:
                 self.download_piper_vi_voice()
             return
-        self.tts_engine.speak_piper_text(
-            tr(self.lang, "piper_test_sample"), model_path, is_preview=True
-        )
-    def paintEvent(self, event):
+        self.tts_engine.speak_piper_text(            tr(self.lang,"piper_test_sample"),model_path,is_preview=True        )
+    def paintEvent(self,event):
         p = QPainter(self)
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         rect = self.rect()
         if not self.bg_pixmap.isNull():
-            scaled = self.bg_pixmap.scaled(
-                rect.size(),
-                Qt.KeepAspectRatioByExpanding,
-                Qt.SmoothTransformation
-            )
-            sx = (scaled.width() - rect.width()) // 2
-            sy = (scaled.height() - rect.height()) // 2
-            p.drawPixmap(0, 0, scaled, sx, sy, rect.width(), rect.height())
-            p.fillRect(rect, QColor(10, 12, 30, 135))
+            scaled = self.bg_pixmap.scaled(                rect.size(),                Qt.KeepAspectRatioByExpanding,                Qt.SmoothTransformation            )
+            sx = (scaled.width()-rect.width()) // 2
+            sy = (scaled.height()-rect.height()) // 2
+            p.drawPixmap(0,0,scaled,sx,sy,rect.width(),rect.height())
+            p.fillRect(rect,QColor(10,12,30,135))
         else:
-            grad = QLinearGradient(0, 0, rect.width(), rect.height())
-            grad.setColorAt(0.0, QColor("#0d1024"))
-            grad.setColorAt(1.0, QColor("#1d1445"))
-            p.fillRect(rect, grad)
+            grad = QLinearGradient(0,0,rect.width(),rect.height())
+            grad.setColorAt(0.0,QColor("#0d1024"))
+            grad.setColorAt(1.0,QColor("#1d1445"))
+            p.fillRect(rect,grad)
     def choose_background(self):
-        path, _ = QFileDialog.getOpenFileName(
-            self,
-            tr(self.lang, "choose_bg_title"),
-            "",
-            tr(self.lang, "image_filter"),
-        )
+        path, _ = QFileDialog.getOpenFileName(            self,            tr(self.lang,"choose_bg_title"),            "",            tr(self.lang,"image_filter"),        )
         if path:
             self.set_background(path)
             self.save_config()
-    def set_background(self, path):
+    def set_background(self,path):
         if path and os.path.isfile(path):
             pix = QPixmap(path)
             if not pix.isNull():
@@ -3491,25 +2807,12 @@ class AlarmWindow(QWidget):
         self._refresh_settings_bg()
     def _refresh_settings_bg(self):
         if self.settings_dialog.isVisible():
-            self.settings_dialog.sync_state(
-                self.lang,
-                self.alarm_on_top,
-                self.bg_image_path,
-                self.tts_engine.voices,
-                downloading=self.tts_engine.is_downloading(),
-            )
+            self.settings_dialog.sync_state(                self.lang,                self.alarm_on_top,                self.bg_image_path,                self.tts_engine.voices,                downloading=self.tts_engine.is_downloading(),            )
     def clear_background(self):
         self.set_background("")
         self.save_config()
     def save_config(self):
-        payload = {
-            "language": self.lang,
-            "background_image": self.bg_image_path,
-            "alarm_on_top": self.alarm_on_top,
-            "piper_model_path": self.tts_engine.default_model_path,
-            "piper_voices": self.tts_engine.voices,
-            "alarms": [row.to_dict() for row in self.rows],
-        }
+        payload = {            "language":self.lang,            "background_image":self.bg_image_path,            "alarm_on_top":self.alarm_on_top,            "piper_model_path":self.tts_engine.default_model_path,            "piper_voices":self.tts_engine.voices,            "alarms": [row.to_dict()for row in self.rows],        }
         save_config_data(payload)
     def load_config(self):
         cfg = load_config_data()
@@ -3517,42 +2820,42 @@ class AlarmWindow(QWidget):
         self.alarm_on_top = cfg["alarm_on_top"]
         if cfg["background_image"]:
             self.set_background(cfg["background_image"])
-        self.tts_engine.configure(cfg["piper_voices"], cfg["piper_model_path"])
+        self.tts_engine.configure(cfg["piper_voices"],cfg["piper_model_path"])
         self.add_dialog.set_available_voices(self.tts_engine.voices)
         for item in cfg["alarms"]:
-            t = QTime.fromString(item.get("time", "07:00"), "HH:mm")
+            t = QTime.fromString(item.get("time","07:00"),"HH:mm")
             if not t.isValid():
                 continue
             item = dict(item)
             item["time"] = t
-            self.add_alarm(item, save=False)
+            self.add_alarm(item,save=False)
     def show_add_dialog(self):
         self.add_dialog.set_available_voices(self.tts_engine.voices)
         self.add_dialog.reset()
         self.add_dialog.show()
         self.add_dialog.raise_()
         self.add_dialog.activateWindow()
-    def add_alarm(self, data, save=True):
-        row = AlarmRow(data, lang=self.lang, voices=self.tts_engine.voices)
+    def add_alarm(self,data,save=True):
+        row = AlarmRow(data,lang=self.lang,voices=self.tts_engine.voices)
         row.delete_requested.connect(self.delete_alarm)
         row.edit_requested.connect(self.edit_alarm)
         row.toggled_changed.connect(self.on_row_toggled)
         self.rows.append(row)
-        self.list_layout.insertWidget(self.list_layout.count() - 1, row)
+        self.list_layout.insertWidget(self.list_layout.count()-1,row)
         self.refresh_list()
         if save:
             self.save_config()
-    def edit_alarm(self, row):
+    def edit_alarm(self,row):
         self.update_next(QDateTime.currentDateTime())
         self.save_config()
-    def on_row_toggled(self, row, on):
+    def on_row_toggled(self,row,on):
         if not on and self.active_ring_dialog and self.active_ring_dialog.row is row:
             self.stop_ring_audio()
             self.active_ring_dialog.close_silently()
             self.active_ring_dialog = None
         self.update_next(QDateTime.currentDateTime())
         self.save_config()
-    def delete_alarm(self, row):
+    def delete_alarm(self,row):
         if self.active_ring_dialog and self.active_ring_dialog.row is row:
             self.stop_ring_audio()
             self.active_ring_dialog.close_silently()
@@ -3563,12 +2866,12 @@ class AlarmWindow(QWidget):
         self.refresh_list()
         self.save_config()
     def refresh_list(self):
-        self.empty_label.setVisible(len(self.rows) == 0)
+        self.empty_label.setVisible(len(self.rows)==0)
         n = len(self.rows)
         key = "alarm_one" if n == 1 else "alarm_many"
-        self.count_label.setText(tr(self.lang, key, n=n))
+        self.count_label.setText(tr(self.lang,key,n=n))
         self.update_next(QDateTime.currentDateTime())
-    def update_next(self, current_dt: QDateTime):
+    def update_next(self,current_dt:QDateTime):
         best_secs = None
         for row in self.rows:
             nxt = row.next_trigger_dt(current_dt)
@@ -3580,21 +2883,21 @@ class AlarmWindow(QWidget):
             if best_secs is None or secs < best_secs:
                 best_secs = secs
         if best_secs is None:
-            self.next_label.setText(tr(self.lang, "no_active_alarms"))
+            self.next_label.setText(tr(self.lang,"no_active_alarms"))
         elif best_secs < 60:
-            self.next_label.setText(tr(self.lang, "next_in_s", s=best_secs))
+            self.next_label.setText(tr(self.lang,"next_in_s",s=best_secs))
         else:
             d = best_secs // 86400
             rem = best_secs % 86400
             h = rem // 3600
-            m = (rem % 3600) // 60
+            m = (rem%3600) // 60
             s = rem % 60
             if d > 0:
-                text = tr(self.lang, "next_in_dhm", d=d, h=h, m=m)
+                text = tr(self.lang,"next_in_dhm",d=d,h=h,m=m)
             elif h > 0:
-                text = tr(self.lang, "next_in_hms", h=h, m=m, s=s)
+                text = tr(self.lang,"next_in_hms",h=h,m=m,s=s)
             else:
-                text = tr(self.lang, "next_in_ms", m=m, s=s)
+                text = tr(self.lang,"next_in_ms",m=m,s=s)
             self.next_label.setText(text)
     def tick(self):
         current_dt = QDateTime.currentDateTime()
@@ -3617,17 +2920,13 @@ class AlarmWindow(QWidget):
             if not row.matches_date(today):
                 continue
             key = f"{today_iso} {row.time.toString('HH:mm')}"
-            if (
-                row.time.hour() == now.hour()
-                and row.time.minute() == now.minute()
-                and row.fired_key != key
-            ):
+            if (                row.time.hour()==now.hour()                and row.time.minute()==now.minute()                and row.fired_key!=key            ):
                 row.fired_key = key
                 row.current_ring = 1
                 row.refresh_labels()
                 self.ring(row)
-    def _fade_alarm_volume(self, target: float):
-        self._target_alarm_vol = max(0.0, min(1.0, target))
+    def _fade_alarm_volume(self,target:float):
+        self._target_alarm_vol = max(0.0,min(1.0,target))
         if not self.fade_timer.isActive():
             self.fade_timer.start()
     def _step_volume_fade(self):
@@ -3640,56 +2939,37 @@ class AlarmWindow(QWidget):
             return
         self._current_alarm_vol += step if diff > 0 else -step
         self.alarm_audio.setVolume(self._current_alarm_vol)
-    def preview_speech_text(self, temp_row):
-        tts_mode = getattr(temp_row, "tts_mode", "auto")
-        if (tts_mode == "piper_vi" or tts_mode.startswith("piper:")) and not HAS_PIPER:
-            QMessageBox.warning(
-                self,
-                tr(self.lang, "piper_title"),
-                tr(self.lang, "piper_missing_pkg"),
-            )
+    def preview_speech_text(self,temp_row):
+        tts_mode = getattr(temp_row,"tts_mode","auto")
+        if (tts_mode=="piper_vi"or tts_mode.startswith("piper:")) and not HAS_PIPER:
+            QMessageBox.warning(                self,                tr(self.lang,"piper_title"),                tr(self.lang,"piper_missing_pkg"),            )
             return
-        if tts_mode == "piper_vi" and not find_piper_vi_model(
-            self.tts_engine.default_model_path, self.tts_engine.voices
-        ):
-            ans = QMessageBox.question(
-                self,
-                tr(self.lang, "piper_title"),
-                tr(self.lang, "piper_model_missing"),
-            )
+        if tts_mode == "piper_vi" and not find_piper_vi_model(            self.tts_engine.default_model_path,self.tts_engine.voices        ):
+            ans = QMessageBox.question(                self,                tr(self.lang,"piper_title"),                tr(self.lang,"piper_model_missing"),            )
             if ans == QMessageBox.Yes:
                 self.download_piper_vi_voice()
             return
-        self.tts_engine.speak_alarm(temp_row, self.lang, is_preview=True)
-    def _on_tts_speaking_started(self, is_preview: bool):
+        self.tts_engine.speak_alarm(temp_row,self.lang,is_preview=True)
+    def _on_tts_speaking_started(self,is_preview:bool):
         if not is_preview and self.active_ring_dialog is not None:
             self._fade_alarm_volume(0.10)
-    def _on_tts_speaking_finished(self, is_preview: bool):
+    def _on_tts_speaking_finished(self,is_preview:bool):
         if not is_preview:
             self._fade_alarm_volume(self.base_volume)
-    def _on_tts_synth_failed(self, err: str, is_preview: bool):
+    def _on_tts_synth_failed(self,err:str,is_preview:bool):
         self._fade_alarm_volume(self.base_volume)
         if is_preview:
-            QMessageBox.warning(
-                self,
-                tr(self.lang, "piper_title"),
-                tr(self.lang, "piper_synth_err", err=err),
-            )
+            QMessageBox.warning(                self,                tr(self.lang,"piper_title"),                tr(self.lang,"piper_synth_err",err=err),            )
         elif self._current_ring_row is not None and self.active_ring_dialog is not None:
-            msg = build_alarm_speech_text(self._current_ring_row, self.lang, force_vi=False)
-            self.tts_engine.speak_system_text(msg, self.lang, is_preview=False)
-    def _speak_active_row(self, row: AlarmRow):
+            msg = build_alarm_speech_text(self._current_ring_row,self.lang,force_vi=False)
+            self.tts_engine.speak_system_text(msg,self.lang,is_preview=False)
+    def _speak_active_row(self,row:AlarmRow):
         if self.active_ring_dialog is None or self._current_ring_row is not row:
             return
         self._fade_alarm_volume(0.12)
-        self.tts_engine.speak_alarm(row, self.lang, is_preview=False)
+        self.tts_engine.speak_alarm(row,self.lang,is_preview=False)
     def _repeat_tts_if_needed(self):
-        if (
-            self.active_ring_dialog is not None
-            and self._current_ring_row is not None
-            and self._current_ring_row.speak_enabled
-            and not self.tts_engine.is_busy()
-        ):
+        if (            self.active_ring_dialog is not None            and self._current_ring_row is not None            and self._current_ring_row.speak_enabled            and not self.tts_engine.is_busy()        ):
             self._speak_active_row(self._current_ring_row)
     def stop_ring_audio(self):
         self.fade_timer.stop()
@@ -3701,23 +2981,15 @@ class AlarmWindow(QWidget):
         self._current_alarm_vol = self.base_volume
         self._target_alarm_vol = self.base_volume
         self.alarm_audio.setVolume(self.base_volume)
-    def ring(self, row: AlarmRow):
+    def ring(self,row:AlarmRow):
         self.stop_ring_audio()
         if self.active_ring_dialog is not None:
             self.active_ring_dialog.close_silently()
             self.active_ring_dialog = None
         self._current_ring_row = row
         has_music = bool(row.music_path and os.path.isfile(row.music_path))
-        can_speak = row.speak_enabled and self.tts_engine.can_speak(
-            getattr(row, "tts_mode", "auto"), self.lang
-        )
-        dlg = AlarmRingDialog(
-            row,
-            bg_pixmap=self.bg_pixmap,
-            lang=self.lang,
-            on_top=self.alarm_on_top,
-            parent=None,
-        )
+        can_speak = row.speak_enabled and self.tts_engine.can_speak(            getattr(row,"tts_mode","auto"),self.lang        )
+        dlg = AlarmRingDialog(            row,            bg_pixmap=self.bg_pixmap,            lang=self.lang,            on_top=self.alarm_on_top,            parent=None,        )
         dlg.snoozed.connect(self.on_ring_snoozed)
         dlg.stopped.connect(self.on_ring_stopped)
         self.active_ring_dialog = dlg
@@ -3735,17 +3007,17 @@ class AlarmWindow(QWidget):
             QApplication.beep()
             self.beep_timer.start(1500)
         if can_speak:
-            QTimer.singleShot(1500, lambda r=row: self._speak_active_row(r))
+            QTimer.singleShot(1500,lambda r=row:self._speak_active_row(r))
             if not has_music:
                 self.tts_repeat_timer.start(9000)
-    def on_ring_snoozed(self, row: AlarmRow):
+    def on_ring_snoozed(self,row:AlarmRow):
         self.stop_ring_audio()
         self.active_ring_dialog = None
         if row in self.rows and row.toggle.isChecked() and row.can_repeat_more():
-            row.snooze_dt = QDateTime.currentDateTime().addSecs(row.repeat_interval * 60)
+            row.snooze_dt = QDateTime.currentDateTime().addSecs(row.repeat_interval*60)
             row.refresh_labels()
             self.update_next(QDateTime.currentDateTime())
-    def on_ring_stopped(self, row: AlarmRow):
+    def on_ring_stopped(self,row:AlarmRow):
         self.stop_ring_audio()
         self.active_ring_dialog = None
         if row in self.rows:
@@ -3757,7 +3029,7 @@ class AlarmWindow(QWidget):
                 row.refresh_labels()
             self.update_next(QDateTime.currentDateTime())
             self.save_config()
-    def closeEvent(self, event):
+    def closeEvent(self,event):
         if not self._force_quit and QSystemTrayIcon.isSystemTrayAvailable():
             event.ignore()
             self.hide()
